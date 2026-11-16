@@ -22,7 +22,8 @@ def _setup_snapshot(session: Session, choice: dict, fields: list[str]) -> dict:
     setup = session.get(EquipmentSetup, choice['setup_id'])
     _revision(setup, choice['expected_revision'])
     validate_setup_members(session, setup)
-    components = setup_out(setup).model_dump(mode='json')['components']
+    frozen_setup = setup_out(setup).model_dump(mode='json', exclude={'status', 'created_at', 'updated_at'})
+    components = frozen_setup['components']
     selected, selected_members, parameters, registry = ({}, {}, {}, {})
     for component in components:
         if component['source'] == 'registered':
@@ -48,14 +49,18 @@ def _setup_snapshot(session: Session, choice: dict, fields: list[str]) -> dict:
         if chosen_filter is None:
             raise invalid_reference('Select a filter member of the selected setup.')
     for public_kind, stored_kind in (('camera', 'camera'), ('telescope', 'optical_system'), ('filter', 'filter'), ('mount', 'mount')):
-        component = chosen_filter if public_kind == 'filter' else next((item for item in components if item['equipment']['kind'] == public_kind), None)
+        component = chosen_filter if public_kind == 'filter' else next((
+            item for item in components if item['equipment']['kind'] == public_kind
+            and not (public_kind == 'camera' and item['camera_role'] == 'guiding')
+        ), None)
         key = stored_kind + '_id'
         if public_kind != 'mount':
             parameters[key] = component.get('equipment_id') if component else None
         selected[key] = deepcopy(component['equipment']) if component else None
         if component:
             selected_members[stored_kind] = component['id']
-    return {'parameters': parameters, 'selected_equipment': selected, 'selected_members': selected_members, 'equipment_setup': {'id': setup.id, 'revision': setup.revision, 'name': setup.name, 'notes': setup.notes, 'components': components}, 'equipment_snapshots': registry}
+    return {'parameters': parameters, 'selected_equipment': selected, 'selected_members': selected_members,
+            'equipment_setup': frozen_setup, 'equipment_snapshots': registry}
 
 def freeze_equipment_application(session: Session, equipment: EquipmentApplication) -> dict:
     """Resolve a checked choice once; only the explicitly requested fields apply."""

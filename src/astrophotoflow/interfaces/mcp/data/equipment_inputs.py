@@ -6,7 +6,7 @@ from pydantic import MISSING, AfterValidator, Field, model_validator
 
 from astrophotoflow.contracts.common import EquipmentKind, StrictModel, UuidInput, check_name
 from astrophotoflow.contracts.equipment import CameraSpecs, EquipmentCreate, EquipmentQuery, FilterSpecs, TelescopeSpecs
-from astrophotoflow.contracts.setups import EquipmentSetupQuery
+from astrophotoflow.contracts.setups import CameraRole, EquipmentSetupQuery, SetupAccessory, SetupSoftware
 from astrophotoflow.contracts.trash import EquipmentDeleteSelection
 
 EquipmentName = Annotated[str, AfterValidator(check_name)]
@@ -62,6 +62,7 @@ class RegisteredMember(StrictModel):
     member_id: UuidInput | None = Field(default=None, description="Existing setup component id; retain it when replacing an existing member.")
     equipment_id: UuidInput
     optical_accessory_id: UuidInput | None = None
+    camera_role: CameraRole | None = None
 
 
 class InlineMember(StrictModel):
@@ -69,6 +70,7 @@ class InlineMember(StrictModel):
     member_id: UuidInput | None = Field(default=None, description="Existing setup component id; retain it when replacing an existing member.")
     equipment: EquipmentCreate
     optical_accessory_id: UuidInput | None = None
+    camera_role: CameraRole | None = None
 
 
 SetupMember = Annotated[RegisteredMember | InlineMember, Field(discriminator="source")]
@@ -87,6 +89,8 @@ def member_inputs(members: list[SetupMember]) -> list[dict]:
 class SetupChanges(StrictModel):
     name: EquipmentName | MISSING = MISSING
     notes: str | None | MISSING = MISSING
+    accessories: list[SetupAccessory] | MISSING = MISSING
+    software: list[SetupSoftware] | MISSING = MISSING
     status: Literal["active", "archived"] | MISSING = MISSING
     members: list[SetupMember] | MISSING = Field(default=MISSING, description="Complete ordered replacement; preserve existing member_id values. Omit to keep all members.")
 

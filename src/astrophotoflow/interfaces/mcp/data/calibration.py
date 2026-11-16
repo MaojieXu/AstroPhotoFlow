@@ -12,7 +12,10 @@ from astrophotoflow.contracts.image_calibration import (
     CalibrationPatch,
     CalibrationSearch,
     CalibrationSlot,
+    DatasetCalibrationBatch,
     DatasetCalibrationOut,
+    DatasetCalibrationPlan,
+    DatasetCalibrationPlanRequest,
     ImageCalibrationOut,
     ImageOperationOut,
 )
@@ -25,6 +28,26 @@ from astrophotoflow.interfaces.mcp.lifespan import service_client
 
 def build_server() -> FastMCP:
     mcp = tool_namespace("calibration")
+
+    @mcp.tool(
+        name="plan_datasets",
+        description="Compare Master candidates across exact datasets. Review source facts, positive matches, grouped conflicts and unknowns. "
+        "Use check for individual member details. Review the considered/total counts and refine the search if needed. "
+        "Channel labels do not prove physical identity. No settings or images are changed. 多组 校准 计划 母版 候选 依据",
+    )
+    @service_errors
+    def plan_datasets(body: DatasetCalibrationPlanRequest, *, client: AssetClient = Depends(service_client)) -> DatasetCalibrationPlan:
+        return DatasetCalibrationPlan.model_validate(client.image_calibration_plan_datasets(body), strict=False)
+
+    @mcp.tool(
+        name="bind_datasets",
+        description="Bind confirmed Master selections across datasets. Include revisions and member tokens from the plan. "
+        "Explain each group's exact unknowns and obtain explicit confirmation before accepting them. Known conflicts always fail that group. "
+        "Query get_operation with request_id after uncertainty. Binding does not execute calibration. 多组 批量 校准 绑定 确认",
+    )
+    @service_errors
+    def bind_datasets(body: DatasetCalibrationBatch, *, client: AssetClient = Depends(service_client)) -> ImageOperationOut:
+        return ImageOperationOut.model_validate(client.image_calibration_bind_datasets(body), strict=False)
 
     @mcp.tool(
         name="search",
@@ -122,8 +145,12 @@ def build_server() -> FastMCP:
         name="get_dataset", description="Read the single calibration configuration of a fixed subframe dataset. 校准 子帧 数据集 固定配置"
     )
     @service_errors
-    def get_dataset(dataset_id: UuidInput, *, client: AssetClient = Depends(service_client)) -> DatasetCalibrationOut:
-        return DatasetCalibrationOut.model_validate(client.image_calibration_get_dataset(dataset_id=dataset_id), strict=False)
+    def get_dataset(dataset_id: UuidInput, summary_only: bool = False, *, client: AssetClient = Depends(service_client)) -> DatasetCalibrationOut:
+        """Use summary_only for grouped evidence and check for paged member differences."""
+        return DatasetCalibrationOut.model_validate(
+            client.image_calibration_get_dataset(dataset_id=dataset_id, **({'summary_only': True} if summary_only else {})),
+            strict=False,
+        )
 
     @mcp.tool(
         name="update_dataset",

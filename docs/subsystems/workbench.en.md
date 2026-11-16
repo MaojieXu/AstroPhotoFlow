@@ -20,8 +20,10 @@ Configuration, workspace layout, process control and maintenance belong to the c
 ## Startup and control
 
 - Startup prepares the runtime and web directory, then starts the two processes; a port conflict selects the actual port.
+- `apf mcp --auto-start` prepares and starts the selected workspace in the background. `workbench_status` reports preparation, readiness, or failure. Business tools return `WORKBENCH_STARTING` during preparation and `WORKBENCH_START_FAILED` on startup failure. Check the report and logs before reconnecting.
 - Saving configuration is refused when the system is busy or idleness cannot be confirmed; unsaved content is never used for a restart.
 - Stop waits for tasks to drain; a timeout or unknown identity keeps the record and states that the stop is unconfirmed.
+- Status reports the managed process, health, port and logs for each service and shows the latest control result. Unverified port occupants are not treated as managed processes. Stop operates on this workspace's processes.
 - Existing databases are not upgraded automatically; logs are in the workspace `logs/` and the service token is never printed.
 
 ## Inputs and outputs
@@ -29,6 +31,7 @@ Configuration, workspace layout, process control and maintenance belong to the c
 - Inputs: configuration files, an explicit workspace and control commands, and workbench configuration changes.
 - Outputs: the adopted configuration and ports, process records, maintenance results and configuration state.
 - After a disconnect, existing requests are queried first and never resubmitted automatically.
+- Language uses the workspace's native `Comfy.Locale`. Changes apply to platform error messages and to the next page load.
 
 ## External contracts
 

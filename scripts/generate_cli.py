@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -11,62 +12,104 @@ from fastmcp.cli.generate import generate_cli_script
 from astrophotoflow.interfaces.mcp.server import build_tool_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-
-_ARGUMENT_FILTER = (
-    "async def _call_tool(tool_name: str, arguments: dict) -> None:\n"
-    "    # None represents an omitted optional argument; empty arrays are values.\n"
-    "    filtered = {k: v for k, v in arguments.items() if v is not None}\n"
-)
+_JSON_PARSE = re.compile(r"^    (\w+) = json.loads\(\1\) if isinstance\(\1, str\) else \1$", re.MULTILINE)
 
 
-def _allows_null(schema: dict) -> bool:
-    value_type = schema.get("type")
-    return (
-        value_type == "null"
-        or (isinstance(value_type, list) and "null" in value_type)
-        or any(branch.get("type") == "null" for branch in schema.get("anyOf", ()))
-    )
+def _cli_tool(tool):
+    """A nullable optional scalar is a normal flag; omission remains None."""
+    schema = tool.input_schema
+    required = set(schema.get("required", ()))
+    properties = {}
+    for name, prop in schema.get("properties", {}).items():
+        if name == "workspace":
+            raise ValueError(f"{tool.name} uses the reserved CLI workspace option")
+        variants = prop.get("anyOf", ())
+        if name not in required and len(variants) == 2:
+            nonnull = [variant for variant in variants if variant.get("type") != "null"]
+            if len(nonnull) == 1 and nonnull[0].get("type") in {"string", "integer", "number", "boolean"}:
+                prop = {**{key: value for key, value in prop.items() if key != "anyOf"}, **nonnull[0]}
+        properties[name] = prop
+    return tool.model_copy(update={"input_schema": {**schema, "properties": properties}})
 
 
-def _preserve_required_nulls(source: str, tools) -> str:
-    if source.count(_ARGUMENT_FILTER) != 1:
-        raise RuntimeError("Expected one FastMCP argument filter. Review the CLI template before regenerating.")
-
-    required_nullable = {}
-    for tool in tools:
-        schema = tool.input_schema
-        properties = schema.get("properties", {})
-        fields = tuple(
-            name for name in sorted(schema.get("required", ()))
-            if _allows_null(properties.get(name, {}))
+def _tool_commands(source: str) -> str:
+    """Keep FastMCP's generated signatures and replace its transport-specific glue."""
+    marker = "@call_tool_app.command(name="
+    prefix, found, commands = source.partition(marker)
+    if not found or "async def list_tools()" not in prefix:
+        raise RuntimeError("FastMCP CLI template changed; review the command generator")
+    commands, found, _ = (marker + commands).partition('\nif __name__ == "__main__":')
+    if not found:
+        raise RuntimeError("FastMCP CLI template no longer has its expected footer")
+    blocks = commands.split(marker)
+    for index, block in enumerate(blocks[1:], start=1):
+        for param in _JSON_PARSE.findall(block):
+            option = "--" + param.rstrip("_").replace("_", "-")
+            annotation = rf"^(    {param}: Annotated\[str(?: \| None)?, cyclopts\.Parameter\()help=\""
+            block, count = re.subn(
+                annotation,
+                rf'\1name=("{option}-json", "{option}"), help="JSON value or @path to a UTF-8 file. ',
+                block,
+                flags=re.MULTILINE,
+            )
+            if count != 1:
+                raise RuntimeError(f"Unexpected CLI annotation for JSON parameter {param}")
+            block = _JSON_PARSE.sub(
+                lambda match: f"    {param} = json_argument({param}, {option + '-json'!r})"
+                if match[1] == param else match[0],
+                block,
+            )
+        signature, body = block.split("\n) -> None:", 1)
+        if "\n    *,\n" not in signature:
+            signature += "\n    *,"
+        signature += '\n    workspace: Annotated[Path | None, cyclopts.Parameter(help="Target workspace directory.")] = None,'
+        body, count = re.subn(
+            r"^    await _call_tool\((.*)\)$",
+            r"    await call_tool(CLIENT_SPEC, \1, workspace)",
+            body,
+            flags=re.MULTILINE,
         )
-        if fields:
-            required_nullable[tool.name] = fields
-    required_nullable = dict(sorted(required_nullable.items()))
-    replacement = (
-        f"_REQUIRED_NULLABLE_ARGUMENTS = {required_nullable!r}\n\n\n"
-        "async def _call_tool(tool_name: str, arguments: dict) -> None:\n"
-        "    required_nullable = _REQUIRED_NULLABLE_ARGUMENTS.get(tool_name, ())\n"
-        "    filtered = {k: v for k, v in arguments.items() if v is not None or k in required_nullable}\n"
-    )
-    return source.replace(_ARGUMENT_FILTER, replacement, 1)
+        if count != 1:
+            raise RuntimeError("Unexpected FastMCP CLI dispatch")
+        blocks[index] = signature + "\n) -> None:" + body
+    return marker.join(blocks)
 
 
 async def generate() -> None:
     tools = sorted((tool.to_mcp_tool() for tool in await build_tool_catalog().list_tools()), key=lambda tool: tool.name)
     source = generate_cli_script(
-        "AstroPhotoFlow",
-        "astrophotoflow.interfaces.mcp.server",
-        "StdioTransport(command=sys.executable, args=['-m', 'astrophotoflow.interfaces.mcp.server'], env={**({'ASTROPHOTOFLOW_CONFIG': os.environ['ASTROPHOTOFLOW_CONFIG']} if 'ASTROPHOTOFLOW_CONFIG' in os.environ else {}), 'PYTHONUTF8': '1'})",
-        {"import os", "from fastmcp.client.transports import StdioTransport"},
-        tools,
+        "AstroPhotoFlow", "astrophotoflow.interfaces.mcp.server", "None", set(),
+        [_cli_tool(tool) for tool in tools],
     )
-    source = _preserve_required_nulls(source, tools)
+    # Keep the generic resource/prompt commands, but use the same local client.
+    helpers = source[source.index("@app.command\nasync def list_resources()"):source.index("# Tool commands")]
+    helpers = helpers.replace("Client(CLIENT_SPEC)", "tool_client(CLIENT_SPEC)")
+    source = '''"""Business commands generated by scripts/generate_cli.py."""
+
+import sys
+from pathlib import Path
+from typing import Annotated
+
+import cyclopts
+import mcp_types
+from rich.console import Console
+
+from astrophotoflow.interfaces.cli.business import call_tool, json_argument, list_tools, tool_client
+
+app = cyclopts.App(name="astrophotoflow", help="AstroPhotoFlow business tools")
+call_tool_app = cyclopts.App(name="call-tool", help="Call a typed AstroPhotoFlow tool.")
+app.command(call_tool_app)
+app.command(list_tools)
+CLIENT_SPEC = None
+console = Console()
+
+
+''' + helpers + _tool_commands(source)
     target = ROOT / "src/astrophotoflow/interfaces/cli/generated.py"
     source = (await asyncio.to_thread(
         subprocess.run,
         [sys.executable, "-m", "ruff", "check", "--select", "I", "--fix", "--silent", "--stdin-filename", str(target), "-"],
-        input=source, text=True, capture_output=True, check=True,
+        input=source.rstrip() + "\n", encoding="utf-8", capture_output=True, check=True,
     )).stdout
     target.write_text(source, encoding="utf-8")
     (ROOT / "docs/api/mcp-tools.json").write_text(

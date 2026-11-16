@@ -1,6 +1,9 @@
 from pydantic import TypeAdapter
 
-from astrophotoflow.contracts.equipment import EquipmentCreate, EquipmentOut, EquipmentPage, EquipmentPatch, EquipmentQuery
+from astrophotoflow.contracts.equipment import (
+    EquipmentCreate, EquipmentOut, EquipmentPage, EquipmentPatch, EquipmentQuery,
+    EquipmentRegistrationBatch, EquipmentRegistrationReceipt,
+)
 from astrophotoflow.contracts.metadata import FrameClass
 from astrophotoflow.contracts.projects import (
     ProjectAssetReferenceOut,
@@ -28,6 +31,12 @@ from astrophotoflow.contracts.trash import EquipmentDelete, EquipmentDeleteSelec
 
 
 class OrganizationOperations:
+    def register_equipment_batch(self, body: EquipmentRegistrationBatch) -> EquipmentRegistrationReceipt:
+        return self.request("POST", "/equipment/registrations", json=body, adapter=TypeAdapter(EquipmentRegistrationReceipt))
+
+    def get_equipment_registration(self, request_id: str) -> EquipmentRegistrationReceipt:
+        return self.request("GET", f"/equipment/registrations/{request_id}", adapter=TypeAdapter(EquipmentRegistrationReceipt))
+
     def list_projects(self, query: ProjectQuery | None = None) -> ProjectPage:
         params = query if query is not None else ProjectQuery()
         return self.request('GET', '/projects', params=params.model_dump(mode="json"), adapter=TypeAdapter(ProjectPage))

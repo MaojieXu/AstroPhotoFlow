@@ -1,21 +1,19 @@
-# Agent Note: 区分科学数据与显示预览
+# Agent Note: 科学原件与显示产物分离
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-显示增强后的像素可能被误作下一步科学输入。
+把原件、预览和编辑结果混在同一存储层，会让数据库膨胀，也会让用户把显示拉伸误当成科学数据。
 
 ## Decision
 
-初版需求约定科学链路传递 FITS 或科学数据引用，显示预览独立派生。
+科学原件保存在 workspace 文件目录，数据库只保存身份、路径、哈希、采集与校准等业务事实；预览、缩略图和显示缓存是派生数据，可重建，不作为校准或测量的输入。接口返回原件引用与显示引用两种语义，前端不得把预览当作科学结果。
 
 ## Alternatives considered
 
-把通用图像数据作为两条链路的共同输入会丢失科学约束。
+把原件作为 BLOB 存入 SQLite 会放大备份、迁移和并发写成本；只保留显示产物会丢失可追溯性，也无法重新处理。两条路都被否决。
 
 ## Consequences
 
-首日文档确立了边界。后续素材库、Siril 与查看器各自实现其对应部分。
-
-依据见 [提交 39a8bee4](https://github.com/MaojieXu/AstroPhotoFlow/commit/39a8bee4c85c8a9b38f2bf9356cd5234f3cebed2)、[README.md](https://github.com/MaojieXu/AstroPhotoFlow/blob/39a8bee4c85c8a9b38f2bf9356cd5234f3cebed2/docs/AstroPhotoFlow_Requirements_v1.0/README.md)。
+备份必须同时覆盖数据库与原件目录；预览缓存可以安全清理；任何需要精确像素的处理都回到原件，显示链路可以独立演进。

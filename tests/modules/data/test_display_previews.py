@@ -297,10 +297,10 @@ def test_auto_stretch_thumbnail_publication_is_atomic(service, monkeypatch):
 @pytest.mark.parametrize('kind', ['image', 'small', 'depth', 'xisf', 'mono', 'bayer', 'planar', 'interleaved', 'video'])
 def test_display_is_lazy_sized_cached_and_keeps_thumbnail(service, monkeypatch, kind):
     _settings, app, client, root = service
-    values = np.arange(1200 * 1600, dtype=np.float32).reshape(1200, 1600)
+    values = np.arange(1081 * 1081, dtype=np.float32).reshape(1081, 1081)
     if kind in {'image', 'small'}:
         path = root / 'photo.png'
-        picture(path, 12 if kind == 'small' else 1600, 8 if kind == 'small' else 1200)
+        picture(path, 12 if kind == 'small' else 1081, 8 if kind == 'small' else 1081)
     elif kind == 'depth':
         path = root / 'photo.tif'
         Image.fromarray((values % 65535).astype(np.uint16)).save(path)
@@ -309,7 +309,7 @@ def test_display_is_lazy_sized_cached_and_keeps_thumbnail(service, monkeypatch, 
         XISF.write(str(path), values[..., None])
     elif kind == 'video':
         path = root / 'photo.ser'
-        header = b'LUCAM-RECORDER' + struct.pack('<7I', 0, 0, 1, 1600, 1200, 16, 1) + bytes(136)
+        header = b'LUCAM-RECORDER' + struct.pack('<7I', 0, 0, 1, 1081, 1081, 16, 1) + bytes(136)
         path.write_bytes(header + values.astype('<u2').tobytes())
     else:
         path = root / 'photo.fits'

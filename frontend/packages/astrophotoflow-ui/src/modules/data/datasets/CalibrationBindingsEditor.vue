@@ -37,6 +37,13 @@ const query = useQuery({
   }
 })
 const canEdit = computed(() => ready.value && !!query.data.value)
+const bindingStates = {
+  not_checked: 'apfUi.calibration_bound_unverified',
+  unknown: 'apfUi.calibration_bound_unverified',
+  compatible: 'apfUi.calibration_bound_compatible',
+  warning: 'apfUi.calibration_bound_warning',
+  conflict: 'apfUi.calibration_bound_conflict'
+} as const
 const availableSlots = computed(() => slots.filter(slot => query.data.value?.configuration.slots[slot]?.status !== 'not_applicable'))
 const targets = computed(() => {
   const items = [...(query.data.value?.targets ?? [])]
@@ -115,15 +122,27 @@ async function save() {
     <summary>{{ $t('apfUi.dataset_calibration') }}</summary>
     <p v-if="error || query.error.value" role="alert">{{ error || query.error.value?.message }}</p>
     <template v-if="query.data.value">
-      <ul v-if="query.data.value.configuration.diagnostics?.length" role="status">
-        <li v-for="(item,index) in query.data.value.configuration.diagnostics" :key="index">{{ item.slot }} · {{ item.state }} · {{ item.diagnostics }}</li>
+      <p>{{ $t('apfUi.calibration_binding_not_execution') }}</p>
+      <ul v-if="query.data.value.configuration.issue_summary?.length" role="status">
+        <li v-for="(issue,index) in query.data.value.configuration.issue_summary" :key="index">
+          {{ displayLabel(issue.slot) }} · {{ issue.field }} · {{ issue.code }} · {{ $t('apfUi.calibration_affected_files', {count: issue.affected_files}) }}
+        </li>
       </ul>
+      <details v-if="query.data.value.configuration.diagnostics?.length">
+        <summary>{{ $t('apfUi.calibration_member_details') }}</summary>
+        <ul>
+          <li v-for="(item,index) in query.data.value.configuration.diagnostics" :key="index">{{ item.asset_id }} · {{ item.slot }} · {{ item.diagnostics }}</li>
+        </ul>
+      </details>
       <fieldset :disabled="!canEdit || saving || query.isFetching.value">
         <legend>{{ $t('apfUi.dataset_calibration') }}</legend>
         <label v-for="slot in availableSlots" :key="slot">
           {{ displayLabel(slot) }}
           <CalibrationBindingSelect :model-value="selection(slot)" :frame-type="slot" :targets="targets"
             :label="displayLabel(slot)" @update:model-value="changes[slot] = $event" />
+          <small v-if="!(slot in changes) && query.data.value.configuration.slots[slot]?.status === 'target'">
+            {{ $t(bindingStates[query.data.value.configuration.slots[slot]?.check_state ?? 'not_checked']) }}
+          </small>
         </label>
       </fieldset>
       <LibraryButton type="button" :disabled="!canEdit || saving || query.isFetching.value || !Object.keys(changes).length" @click="save">

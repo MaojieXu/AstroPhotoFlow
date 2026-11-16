@@ -48,6 +48,59 @@ def create_group(session, name, versions, **extra):
     body = ImageDatasetCreate.model_validate({'request_id': uuid4(), 'name': name, 'members': [{'asset_id': version.id} for version in versions], **extra})
     return create_image_dataset(session, body)['result']
 
+
+def test_dataset_calibration_plan_groups_evidence_and_batch_never_waives_conflicts(library):
+    from astrophotoflow.contracts.image_calibration import DatasetCalibrationBatch, DatasetCalibrationPlanRequest
+    from astrophotoflow.modules.data.calibration.plans import bind_dataset_calibration_batch, plan_dataset_calibration
+
+    database, settings = library
+    with database.write_session() as session:
+        first = [image(session, settings), image(session, settings)]
+        incompatible = image(session, settings)
+        incompatible.scientific_metadata = {'width': 7, 'height': 6, 'supported_kind': 'mono'}
+        dark = image(session, settings, 'dark', master=True)
+        wrong_exposure = image(session, settings, 'dark', master=True, exposure=80)
+        groups = [create_group(session, 'Matches', first), create_group(session, 'Conflict', [incompatible])]
+        target_id, target_revision = dark.id, dark.revision
+        selected = choice(dark)
+        worse = wrong_exposure.id
+
+    plan_body = DatasetCalibrationPlanRequest.model_validate({
+        'dataset_ids': [group['dataset_id'] for group in groups], 'slots': ['dark'],
+    })
+    with database.read_session() as session:
+        plan = plan_dataset_calibration(session, plan_body)
+    candidates = plan['groups'][0]['slots'][0]['candidates']
+    assert [item['target']['id'] for item in candidates] == [target_id, worse]
+    assert candidates[0]['matches'][0]['files'] == 2
+    assert next(item for item in candidates[0]['issue_summary'] if item['field'] == 'bias_state')['affected_files'] == 2
+
+    def command(accept_unknown):
+        return DatasetCalibrationBatch.model_validate({
+            'request_id': uuid4(), 'groups': [
+                {'dataset_id': row['dataset_id'], 'expected_revision': row['revision'],
+                 'member_token': row['member_token'], 'changes': {'dark': selected},
+                 'target_revisions': {target_id: target_revision}, 'accept_unknown': accept_unknown}
+                for row in plan['groups']
+            ],
+        }, strict=False)
+
+    with database.write_session() as session:
+        pending = bind_dataset_calibration_batch(session, settings, command(False))['result']['groups']
+    assert [row['error']['code'] for row in pending] == ['CALIBRATION_UNKNOWN', 'CALIBRATION_CONFLICT']
+
+    confirmed = command(True)
+    with database.write_session() as session:
+        result = bind_dataset_calibration_batch(session, settings, confirmed)
+    bound, blocked = result['result']['groups']
+    assert bound['state'] == 'bound' and blocked['error']['code'] == 'CALIBRATION_CONFLICT'
+    with database.read_session() as session:
+        assert get_image_calibration_operation(session, confirmed.request_id) == result
+        assert get_image_dataset_calibration(session, groups[0]['dataset_id'])['calibration']['dark'] == selected
+        assert get_image_dataset_calibration(session, groups[1]['dataset_id'])['calibration']['dark'] == {'mode': 'unconfigured'}
+    with database.write_session() as session:
+        assert bind_dataset_calibration_batch(session, settings, confirmed) == result
+
 def test_scanned_calibration_check_is_read_only_and_reuses_actual_file_facts(library):
     import numpy as np
     from astropy.io import fits

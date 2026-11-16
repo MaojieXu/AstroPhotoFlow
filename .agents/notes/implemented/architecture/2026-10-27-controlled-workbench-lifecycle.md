@@ -1,21 +1,19 @@
 # Agent Note: 以单一控制入口管理双服务生命周期
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-启动、停止和重启需要处理占用、并发和未知结果。
+启动、停止和重启要处理端口占用、并发操作、进程崩溃和未知结果；如果没有单一控制点，状态会分散在配置、回执和进程表里。
 
 ## Decision
 
-沿用两个本机服务和文件回执，通过 core 串行控制同一 workspace，维护前检查活动任务和原生队列。
+每个 workspace 运行两个常驻进程：ComfyUI 网页与引擎、FastAPI 领域服务。`apf` 是短进程控制器，通过 core 的锁与文件回执串行执行 `init`、`start`、`stop`、`restart`；实际端口写入 `run/processes.json`，`config.toml` 只保存首选值和配置。启动前检查已有进程和 maintenance 状态，停止时先排空服务再终止进程树。
 
 ## Alternatives considered
 
-M1 ADR 采用现有进程和状态记录，未引入第三个常驻控制服务。
+引入第三个常驻 supervisor 会增加常驻进程和故障面；把两个服务合并为一个进程会失去引擎崩溃隔离。当前保留两个进程和一个按需控制器。
 
 ## Consequences
 
-保存值、实际采用值和运行状态分开。网页配置的表现形式随后迁入原生侧栏。
-
-依据见 [提交 c23e10de](https://github.com/MaojieXu/AstroPhotoFlow/commit/c23e10de49053541298c69ea8c7416014294fae1)、[WORKBENCH-FOUNDATION-0062-configuration-and-lifecycle.md](https://github.com/MaojieXu/AstroPhotoFlow/blob/a3857c745b63d830800dfe49362a39480fe69788/frontend/docs/adr/WORKBENCH-FOUNDATION-0062-configuration-and-lifecycle.md)。
+`apf start` 结束后控制器退出，崩溃不会自动重启，下一次 `status`/`start` 才暴露；控制器必须持续校验进程身份与 workspace，避免停止别人的进程。运行时就绪与端口采用实际回执，不回写用户配置。

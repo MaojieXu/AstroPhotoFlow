@@ -18,6 +18,7 @@ import LibraryTextarea from '../components/LibraryTextarea.vue'
 import EquipmentFields from './EquipmentFields.vue'
 import { equipmentInput } from './drafts'
 import { useSetupEditor } from './useSetupEditor'
+import type { SetupAccessory } from '../../../generated/api/types.gen'
 
 const props = defineProps<{
   workspace: string
@@ -46,6 +47,14 @@ const equipmentNotice = ref('')
 const saving = ref(false)
 watch(saving,value=>emit('saving',value),{flush:'sync'})
 const error = ref('')
+const accessoryKinds = ['focuser', 'off_axis_guider', 'filter_wheel', 'other'] as const
+const accessoryChoices = computed(() => accessoryKinds.map(value => ({
+  value, name: uiT(`apfUi.setup_accessory_${value}`)
+})))
+function setAccessoryKind(index: number, value: string | number | null | undefined) {
+  const kind = accessoryKinds.find(item => item === value)
+  if (kind) setupDraft.value.accessories[index].kind = kind satisfies SetupAccessory['kind']
+}
 let setupSelectionGeneration = 0
 watch([() => props.workspace, () => props.viewKey, () => selectedSetup.value?.id], () => {setupSelectionGeneration++}, {flush:'sync'})
 const dirty = computed(() => setupEditor.dirty.value)
@@ -114,7 +123,9 @@ async function saveSetup() {
     const current = editingSetup.value
     const saved = current
       ? await setupWrite.mutateAsync({workspaceId,action:'update',setupId:current.id,body:validatedInput(zPatchSetupApiV1EquipmentSetupsSetupIdPatchBody,{...payload,base_revision:current.revision})})
-      : await setupWrite.mutateAsync({workspaceId,action:'create',body:validatedInput(zCreateSetupApiV1EquipmentSetupsPostBody,{name:payload.name,components:payload.components,notes:payload.notes})})
+      : await setupWrite.mutateAsync({workspaceId,action:'create',body:validatedInput(zCreateSetupApiV1EquipmentSetupsPostBody,{
+        name:payload.name,components:payload.components,notes:payload.notes,accessories:payload.accessories,software:payload.software
+      })})
     if (!currentView()) return
     editingSetup.value = undefined
     equipmentNotice.value = ''
@@ -146,6 +157,10 @@ defineExpose({ beginSetup })
                 <LibraryMultiSelect v-else :model-value="registeredIds(kind)" :label="$t('apfUi.select')+equipmentKindLabels[kind]" :options="equipmentOptions(kind)" :disabled="saving||relatedEquipmentLoading" @update:model-value="setRegistered(kind,$event)" />
                 <LibraryButton type="button" :aria-label="$t('apfUi.new')+equipmentKindLabels[kind]" :tooltip="$t('apfUi.new')+equipmentKindLabels[kind]" :disabled="saving" @click="beginEquipment(kind)">+</LibraryButton>
               </div>
+              <div class="apf-combination-row">
+                <span>{{ $t('apfUi.guide_camera') }}</span>
+                <LibrarySelect :model-value="singleValue('guide_camera')" :label="$t('apfUi.guide_camera')" :options="singleOptions('guide_camera')" :disabled="saving||relatedEquipmentLoading" @update:model-value="setSingle('guide_camera',$event)" />
+              </div>
             </div>
             <p v-if="invalidCounts" role="alert" class="apf-error">{{ $t('apfUi.setup_single_hardware_limit') }}</p>
             <div v-for="(component,index) in setupDraft.components" :key="index">
@@ -160,6 +175,24 @@ defineExpose({ beginSetup })
                 <LibrarySelect :model-value="component.optical_accessory_id??''" :label="$t('apfUi.optical_accessory')" :options="accessoryOptions(component)" :disabled="saving||relatedEquipmentLoading" @update:model-value="setAccessory(index,$event)" />
               </label>
             </div>
+            <fieldset :disabled="saving">
+              <legend>{{ $t('apfUi.setup_accessories') }}</legend>
+              <div v-for="(item,index) in setupDraft.accessories" :key="index" class="apf-field-row">
+                <LibrarySelect :model-value="item.kind" :options="accessoryChoices" :label="$t('apfUi.setup_accessory_kind')" @update:model-value="setAccessoryKind(index,$event)" />
+                <LibraryTextField :id="'setup-accessory-'+index" v-model="item.name" :name="$t('apfUi.name')" required />
+                <LibraryButton type="button" @click="setupDraft.accessories.splice(index,1)">{{ $t('apfUi.remove') }}</LibraryButton>
+              </div>
+              <LibraryButton type="button" @click="setupDraft.accessories.push({kind:'focuser',name:''})">{{ $t('apfUi.setup_add_accessory') }}</LibraryButton>
+            </fieldset>
+            <fieldset :disabled="saving">
+              <legend>{{ $t('apfUi.setup_software') }}</legend>
+              <div v-for="(item,index) in setupDraft.software" :key="index" class="apf-field-row">
+                <LibraryTextField :id="'setup-software-'+index" v-model="item.name" :name="$t('apfUi.name')" required />
+                <LibraryTextField :id="'setup-software-version-'+index" :model-value="item.version??''" :name="$t('apfUi.setup_software_version')" @update:model-value="item.version=$event||null" />
+                <LibraryButton type="button" @click="setupDraft.software.splice(index,1)">{{ $t('apfUi.remove') }}</LibraryButton>
+              </div>
+              <LibraryButton type="button" @click="setupDraft.software.push({name:'',version:null})">{{ $t('apfUi.setup_add_software') }}</LibraryButton>
+            </fieldset>
             <p v-if="relatedEquipmentError" role="alert">{{relatedEquipmentError}}</p>
             <p v-if="equipmentNotice" role="status">{{equipmentNotice}}</p>
           </template>

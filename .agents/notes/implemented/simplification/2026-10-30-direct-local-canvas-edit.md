@@ -1,21 +1,19 @@
 # Agent Note: 取消接管往返并直接编辑当前画布
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-按用户明确指令编辑同一在线画布时，额外接管和交回步骤增加操作成本。
+按用户明确指令编辑同一在线画布时，额外的接管与交回步骤增加操作成本，也容易让 Agent 写入错误目标。
 
 ## Decision
 
-Agent 编辑使用实际在线目标和明确的内容校验，通过原生操作及撤销落地。
+Agent 直接编辑用户指定的当前活动画布，不建立网页内交接或接管标记。写入前核对页面、工作流、画布和整图内容标记；通过原生操作与撤销落地。普通参数、节点和连线修改不逐节点确认，但内容标记变化后旧请求必须停止。
 
 ## Alternatives considered
 
-旧方案要求手工编辑接管后由用户显式交回。
+旧方案要求手工接管后由用户显式交回，操作链更长且没有解决目标漂移；为每次编辑保存完整图副本会重复原生草稿与历史。
 
 ## Consequences
 
-仍需核对目标和内容。历史提案中的完整 Agent 编排和图持久化未因此实现。
-
-依据见 [提交 ef56e0ce](https://github.com/MaojieXu/AstroPhotoFlow/commit/ef56e0cef8a66f86f9d8331b41e330f8238aedf3)、[WORKBENCH-WORKFLOWS-0059-native-editing-save-and-agent-target.md](https://github.com/MaojieXu/AstroPhotoFlow/blob/a3857c745b63d830800dfe49362a39480fe69788/frontend/docs/adr/WORKBENCH-WORKFLOWS-0059-native-editing-save-and-agent-target.md)、[提交 88dd3c19](https://github.com/MaojieXu/AstroPhotoFlow/commit/88dd3c1987bab7421c6589343f0bc5657aba5332)。
+内容标记是冲突检测的核心，平移、缩放和查看不得改变它；关闭网页后不再接受写入；结果未知先查回执，不自动重读后覆盖。

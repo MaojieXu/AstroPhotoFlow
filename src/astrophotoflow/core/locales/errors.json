@@ -1,5 +1,45 @@
 {
   "messages": {
+    "import_review_selection_changed": {
+      "en": "The group selection or options differ from the preview. Review the final selection before submitting.",
+      "zh": "分组选择或选项与预览不一致。请核对最终范围后再提交。"
+    },
+    "setup_camera_role_requires_camera": {
+      "en": "Camera roles apply only to camera members.",
+      "zh": "只有相机成员可以设置成像或导星角色。"
+    },
+    "setup_camera_roles_distinct": {
+      "en": "Select distinct registered cameras for imaging and guiding.",
+      "zh": "成像和导星应选择不同的已登记相机。"
+    },
+    "setup_hardware_role_limit": {
+      "en": "A setup can include at most one imaging camera, one guide camera, one telescope and one mount.",
+      "zh": "每个组合最多包含一台成像相机、一台导星相机、一台望远镜和一台赤道仪。"
+    },
+    "calibration_plan_members_changed": {
+      "en": "Dataset member facts changed. Review the calibration plan again.",
+      "zh": "数据集成员资料已变化。请重新核对校准计划。"
+    },
+    "calibration_plan_master_changed": {
+      "en": "A selected Master changed. Review its facts before binding.",
+      "zh": "所选母版已变化。请重新核对资料后再绑定。"
+    },
+    "equipment_batch_reuse_active": {
+      "en": "Only active equipment may be reused.",
+      "zh": "仅可复用有效设备。"
+    },
+    "mcp_workspace_language_unavailable": {
+      "en": "Cannot read or change the workspace language. Check the workspace status and native settings.",
+      "zh": "无法读取或更改工作台语言。请检查工作台状态和原生设置。"
+    },
+    "import_group_requires_subframes": {
+      "en": "Cannot import this dataset: {count} selected files are not confirmed subframes. Confirm frame_class=subframe for those files (or set a shared default for a confirmed selection); import other frame classes separately. No files were copied.",
+      "zh": "无法导入数据集：有 {count} 个所选文件未确认为子帧。请确认这些文件的 frame_class=subframe（或为已确认的选区设置共同默认值）；其他帧分类应独立导入。尚未复制任何文件。"
+    },
+    "import_publication_subframe_repair_selection": {
+      "en": "Select only unclassified, unpublished originals from this import group.",
+      "zh": "请仅选择此导入组中尚未分类、尚未发布的可用原件。"
+    },
     "dataset_member_requires_subframe": {
       "en": "Dataset members must be subframes.",
       "zh": "数据集成员必须是子帧。"
@@ -1987,6 +2027,14 @@
     "mcp_service_unavailable": {
       "en": "Cannot reach the selected local workspace service.",
       "zh": "无法连接所选本机工作区服务。"
+    },
+    "mcp_workbench_starting": {
+      "en": "AstroPhotoFlow is starting. Check workbench_status before using workbench tools.",
+      "zh": "AstroPhotoFlow 正在启动，请先通过 workbench_status 查询状态。"
+    },
+    "mcp_workbench_start_failed": {
+      "en": "AstroPhotoFlow failed to start. Check workbench_status and the workspace logs.",
+      "zh": "AstroPhotoFlow 启动失败，请查询 workbench_status 并检查工作区日志。"
     },
     "mcp_invalid_request": {
       "en": "The tool request is invalid.",

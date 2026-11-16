@@ -7438,6 +7438,272 @@
         ]
       }
     },
+    "/api/v1/calibration/dataset-plan": {
+      "post": {
+        "summary": "Calibration Plan",
+        "operationId": "planDatasetCalibration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatasetCalibrationPlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetCalibrationPlan"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or invalid reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed by the ComfyUI proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or outside the requested scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service not configured or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/calibration/dataset-bindings": {
+      "post": {
+        "summary": "Calibration Bindings",
+        "operationId": "bindDatasetCalibrationBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatasetCalibrationBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageOperationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or invalid reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed by the ComfyUI proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or outside the requested scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service not configured or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/calibration/import-check": {
       "post": {
         "summary": "Calibration Import Check",
@@ -7867,6 +8133,16 @@
               "type": "string",
               "format": "uuid",
               "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "summary_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Summary Only"
             }
           }
         ],
@@ -12257,7 +12533,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ImportBatchSubmit"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ImportBatchSubmit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExplicitImportBatch"
+                  }
+                ],
+                "title": "Body"
               }
             }
           },
@@ -15488,6 +15772,139 @@
         ]
       }
     },
+    "/api/v1/imports/preflight": {
+      "post": {
+        "summary": "Preview Image Import",
+        "operationId": "previewImageImport",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageImportPreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageImportPreviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or invalid reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed by the ComfyUI proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or outside the requested scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service not configured or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/imports": {
       "post": {
         "summary": "Create Import",
@@ -15800,6 +16217,16 @@
               "type": "string",
               "format": "uuid",
               "title": "Request Id"
+            }
+          },
+          {
+            "name": "summary_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Summary Only"
             }
           }
         ],
@@ -21766,6 +22193,274 @@
                     }
                   },
                   "title": "Response Create Equipment Api V1 Equipment Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or invalid reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Default Response"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed by the ComfyUI proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or outside the requested scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service not configured or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/equipment/registrations": {
+      "post": {
+        "summary": "Register Equipment Batch",
+        "operationId": "registerEquipmentBatch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EquipmentRegistrationBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentRegistrationReceipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error or invalid reference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed by the ComfyUI proxy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or outside the requested scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service not configured or unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Service timeout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/equipment/registrations/{request_id}": {
+      "get": {
+        "summary": "Get Equipment Registration",
+        "operationId": "getEquipmentRegistration",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentRegistrationReceipt"
                 }
               }
             }
@@ -29115,6 +29810,13 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "issue_summary": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationIssueSummary"
+            },
+            "type": "array",
+            "title": "Issue Summary"
           }
         },
         "additionalProperties": false,
@@ -29285,6 +29987,58 @@
         ],
         "title": "CalibrationFixedTarget"
       },
+      "CalibrationIssueSummary": {
+        "properties": {
+          "master_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Master Id"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "bias",
+              "dark",
+              "flat",
+              "dark_flat"
+            ],
+            "title": "Slot"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "conflict",
+              "unknown",
+              "warning"
+            ],
+            "title": "Severity"
+          },
+          "affected_files": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Affected Files"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "master_id",
+          "slot",
+          "field",
+          "code",
+          "severity",
+          "affected_files"
+        ],
+        "title": "CalibrationIssueSummary"
+      },
       "CalibrationPatch": {
         "properties": {
           "bias": {
@@ -29379,6 +30133,162 @@
         "additionalProperties": false,
         "type": "object",
         "title": "CalibrationPatch"
+      },
+      "CalibrationPlanCandidate": {
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/CalibrationTarget"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "compatible",
+              "warning",
+              "unknown",
+              "conflict"
+            ],
+            "title": "State"
+          },
+          "affected_files": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Affected Files"
+          },
+          "requires_unknown_confirmation": {
+            "type": "boolean",
+            "title": "Requires Unknown Confirmation"
+          },
+          "issue_summary": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationIssueSummary"
+            },
+            "type": "array",
+            "title": "Issue Summary"
+          },
+          "matches": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Matches"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target",
+          "name",
+          "state",
+          "affected_files",
+          "requires_unknown_confirmation",
+          "issue_summary",
+          "matches"
+        ],
+        "title": "CalibrationPlanCandidate"
+      },
+      "CalibrationPlanGroup": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Dataset Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "member_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Member Count"
+          },
+          "member_token": {
+            "type": "string",
+            "title": "Member Token"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationPlanSlot"
+            },
+            "type": "array",
+            "title": "Slots"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "revision",
+          "name",
+          "member_count",
+          "member_token",
+          "slots"
+        ],
+        "title": "CalibrationPlanGroup"
+      },
+      "CalibrationPlanSlot": {
+        "properties": {
+          "slot": {
+            "type": "string",
+            "enum": [
+              "bias",
+              "dark",
+              "flat",
+              "dark_flat"
+            ],
+            "title": "Slot"
+          },
+          "considered": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Considered"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationPlanCandidate"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slot",
+          "considered",
+          "total",
+          "candidates"
+        ],
+        "title": "CalibrationPlanSlot"
       },
       "CalibrationSearch": {
         "properties": {
@@ -29532,7 +30442,13 @@
           },
           "check_state": {
             "type": "string",
-            "const": "not_checked",
+            "enum": [
+              "not_checked",
+              "compatible",
+              "warning",
+              "unknown",
+              "conflict"
+            ],
             "title": "Check State",
             "default": "not_checked"
           }
@@ -31635,6 +32551,31 @@
         ],
         "title": "DataNodeResult"
       },
+      "DatasetCalibrationBatch": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetCalibrationSelection"
+            },
+            "type": "array",
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "groups"
+        ],
+        "title": "DatasetCalibrationBatch"
+      },
       "DatasetCalibrationConsumer": {
         "properties": {
           "kind": {
@@ -31741,6 +32682,13 @@
             },
             "type": "object",
             "title": "Slots"
+          },
+          "issue_summary": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationIssueSummary"
+            },
+            "type": "array",
+            "title": "Issue Summary"
           }
         },
         "additionalProperties": false,
@@ -31752,6 +32700,123 @@
           "slots"
         ],
         "title": "DatasetCalibrationOut"
+      },
+      "DatasetCalibrationPlan": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/CalibrationPlanGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "groups"
+        ],
+        "title": "DatasetCalibrationPlan"
+      },
+      "DatasetCalibrationPlanRequest": {
+        "properties": {
+          "dataset_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Dataset Ids"
+          },
+          "slots": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "bias",
+                "dark",
+                "flat",
+                "dark_flat"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Slots"
+          },
+          "candidate_limit": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Candidate Limit",
+            "default": 5
+          },
+          "search_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_ids"
+        ],
+        "title": "DatasetCalibrationPlanRequest"
+      },
+      "DatasetCalibrationSelection": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Dataset Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          },
+          "changes": {
+            "$ref": "#/components/schemas/CalibrationPatch"
+          },
+          "member_token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Member Token"
+          },
+          "target_revisions": {
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1.0
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Target Revisions"
+          },
+          "accept_unknown": {
+            "type": "boolean",
+            "title": "Accept Unknown",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "expected_revision",
+          "changes",
+          "member_token"
+        ],
+        "title": "DatasetCalibrationSelection"
       },
       "DatasetCalibrationUpdate": {
         "properties": {
@@ -33122,6 +34187,75 @@
         ],
         "title": "EquipmentApplication"
       },
+      "EquipmentBatchCreate": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "create",
+            "title": "Action"
+          },
+          "device": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CameraCreate"
+              },
+              {
+                "$ref": "#/components/schemas/FilterCreate"
+              },
+              {
+                "$ref": "#/components/schemas/TelescopeCreate"
+              },
+              {
+                "$ref": "#/components/schemas/MountCreate"
+              }
+            ],
+            "title": "Device",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "camera": "#/components/schemas/CameraCreate",
+                "filter": "#/components/schemas/FilterCreate",
+                "mount": "#/components/schemas/MountCreate",
+                "telescope": "#/components/schemas/TelescopeCreate"
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "device"
+        ],
+        "title": "EquipmentBatchCreate"
+      },
+      "EquipmentBatchReuse": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "const": "reuse",
+            "title": "Action"
+          },
+          "equipment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Equipment Id"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "equipment_id",
+          "expected_revision"
+        ],
+        "title": "EquipmentBatchReuse"
+      },
       "EquipmentDelete": {
         "properties": {
           "items": {
@@ -33250,6 +34384,136 @@
         ],
         "title": "EquipmentPage"
       },
+      "EquipmentRegistrationBatch": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "items": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/EquipmentBatchCreate"
+                },
+                {
+                  "$ref": "#/components/schemas/EquipmentBatchReuse"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "action",
+                "mapping": {
+                  "create": "#/components/schemas/EquipmentBatchCreate",
+                  "reuse": "#/components/schemas/EquipmentBatchReuse"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "items"
+        ],
+        "title": "EquipmentRegistrationBatch"
+      },
+      "EquipmentRegistrationItem": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "reused",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "equipment": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CameraOut"
+                  },
+                  {
+                    "$ref": "#/components/schemas/FilterOut"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TelescopeOut"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MountOut"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "camera": "#/components/schemas/CameraOut",
+                    "filter": "#/components/schemas/FilterOut",
+                    "mount": "#/components/schemas/MountOut",
+                    "telescope": "#/components/schemas/TelescopeOut"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equipment"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "status"
+        ],
+        "title": "EquipmentRegistrationItem"
+      },
+      "EquipmentRegistrationReceipt": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentRegistrationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "items"
+        ],
+        "title": "EquipmentRegistrationReceipt"
+      },
       "EquipmentSetupCreate": {
         "properties": {
           "name": {
@@ -33287,6 +34551,20 @@
               }
             ],
             "title": "Notes"
+          },
+          "accessories": {
+            "items": {
+              "$ref": "#/components/schemas/SetupAccessory"
+            },
+            "type": "array",
+            "title": "Accessories"
+          },
+          "software": {
+            "items": {
+              "$ref": "#/components/schemas/SetupSoftware"
+            },
+            "type": "array",
+            "title": "Software"
           }
         },
         "additionalProperties": false,
@@ -33333,6 +34611,20 @@
               }
             ],
             "title": "Notes"
+          },
+          "accessories": {
+            "items": {
+              "$ref": "#/components/schemas/SetupAccessory"
+            },
+            "type": "array",
+            "title": "Accessories"
+          },
+          "software": {
+            "items": {
+              "$ref": "#/components/schemas/SetupSoftware"
+            },
+            "type": "array",
+            "title": "Software"
           },
           "id": {
             "type": "string",
@@ -33467,6 +34759,34 @@
             ],
             "title": "Notes"
           },
+          "accessories": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SetupAccessory"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accessories"
+          },
+          "software": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SetupSoftware"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Software"
+          },
           "status": {
             "anyOf": [
               {
@@ -33585,6 +34905,42 @@
           "request_id"
         ],
         "title": "ErrorEnvelope"
+      },
+      "ExplicitImportBatch": {
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewGroup"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Groups"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "review_token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Review Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scan_id",
+          "groups",
+          "request_id",
+          "review_token"
+        ],
+        "title": "ExplicitImportBatch"
       },
       "ExplicitImportRequest": {
         "properties": {
@@ -34958,6 +36314,20 @@
             },
             "type": "array",
             "title": "Components"
+          },
+          "accessories": {
+            "items": {
+              "$ref": "#/components/schemas/SetupAccessory"
+            },
+            "type": "array",
+            "title": "Accessories"
+          },
+          "software": {
+            "items": {
+              "$ref": "#/components/schemas/SetupSoftware"
+            },
+            "type": "array",
+            "title": "Software"
           }
         },
         "additionalProperties": false,
@@ -35031,6 +36401,21 @@
               }
             ],
             "title": "Effective Focal Length Mm"
+          },
+          "camera_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "imaging",
+                  "guiding"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Role"
           }
         },
         "additionalProperties": false,
@@ -35107,6 +36492,21 @@
               }
             ],
             "title": "Effective Focal Length Mm"
+          },
+          "camera_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "imaging",
+                  "guiding"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Role"
           }
         },
         "additionalProperties": false,
@@ -35879,6 +37279,128 @@
         ],
         "title": "ImageImportItem"
       },
+      "ImageImportPreviewOut": {
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "file_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "File Count"
+          },
+          "source_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Bytes"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewGroupOut"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewFileOut"
+            },
+            "type": "array",
+            "title": "Details"
+          },
+          "detail_offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Detail Offset"
+          },
+          "review_token": {
+            "type": "string",
+            "title": "Review Token"
+          },
+          "suggested_groups": {
+            "items": {
+              "$ref": "#/components/schemas/ImportGroupSuggestion"
+            },
+            "type": "array",
+            "title": "Suggested Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scan_id",
+          "file_count",
+          "source_bytes",
+          "groups",
+          "details",
+          "detail_offset",
+          "review_token"
+        ],
+        "title": "ImageImportPreviewOut"
+      },
+      "ImageImportPreviewRequest": {
+        "properties": {
+          "scan_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Scan Id"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewGroup"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Groups"
+          },
+          "filter_aliases": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Filter Aliases"
+          },
+          "detail_limit": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Detail Limit",
+            "default": 0
+          },
+          "detail_offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Detail Offset",
+            "default": 0
+          },
+          "group_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "filter_name",
+                  "frame_type",
+                  "binning",
+                  "exposure_seconds"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scan_id",
+          "groups"
+        ],
+        "title": "ImageImportPreviewRequest"
+      },
       "ImageImportReceipt": {
         "properties": {
           "organization_recovery": {
@@ -35987,6 +37509,13 @@
               }
             ],
             "title": "Error"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/ImportFailureCount"
+            },
+            "type": "array",
+            "title": "Failures"
           }
         },
         "additionalProperties": false,
@@ -36464,6 +37993,11 @@
             "minimum": 0.0,
             "title": "Wait Seconds",
             "default": 20
+          },
+          "summary_only": {
+            "type": "boolean",
+            "title": "Summary Only",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -36973,6 +38507,257 @@
         ],
         "title": "ImportDestinationReport"
       },
+      "ImportFailureCount": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "affected_files": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Affected Files"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "affected_files"
+        ],
+        "title": "ImportFailureCount"
+      },
+      "ImportGroupSuggestion": {
+        "properties": {
+          "group_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Group Index"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "key": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "files": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_index",
+          "name",
+          "key",
+          "files"
+        ],
+        "title": "ImportGroupSuggestion"
+      },
+      "ImportPreviewFileOut": {
+        "properties": {
+          "group_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Group Index"
+          },
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "File Id"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "values": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Values"
+          },
+          "filename_hints": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Filename Hints"
+          },
+          "equipment_candidates": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/JsonValue"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Equipment Candidates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_index",
+          "file_id",
+          "path",
+          "values",
+          "filename_hints",
+          "equipment_candidates"
+        ],
+        "title": "ImportPreviewFileOut"
+      },
+      "ImportPreviewGroup": {
+        "properties": {
+          "destination": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandaloneDestination"
+              },
+              {
+                "$ref": "#/components/schemas/NewDatasetDestination"
+              },
+              {
+                "$ref": "#/components/schemas/AppendDatasetDestination"
+              }
+            ],
+            "title": "Destination",
+            "discriminator": {
+              "propertyName": "mode",
+              "mapping": {
+                "append_dataset": "#/components/schemas/AppendDatasetDestination",
+                "new_dataset": "#/components/schemas/NewDatasetDestination",
+                "standalone": "#/components/schemas/StandaloneDestination"
+              }
+            }
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ConfirmedFile"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Files"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/ImportDefaults"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/CalibrationPatch"
+          },
+          "accept_unknown": {
+            "type": "boolean",
+            "title": "Accept Unknown",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "destination",
+          "files"
+        ],
+        "title": "ImportPreviewGroup"
+      },
+      "ImportPreviewGroupOut": {
+        "properties": {
+          "destination": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StandaloneDestination"
+              },
+              {
+                "$ref": "#/components/schemas/NewDatasetDestination"
+              },
+              {
+                "$ref": "#/components/schemas/AppendDatasetDestination"
+              }
+            ],
+            "title": "Destination",
+            "discriminator": {
+              "propertyName": "mode",
+              "mapping": {
+                "append_dataset": "#/components/schemas/AppendDatasetDestination",
+                "new_dataset": "#/components/schemas/NewDatasetDestination",
+                "standalone": "#/components/schemas/StandaloneDestination"
+              }
+            }
+          },
+          "file_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "File Count"
+          },
+          "source_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Bytes"
+          },
+          "defaults": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Defaults"
+          },
+          "fields": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ImportPreviewValue"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Fields"
+          },
+          "subframe_issues": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Subframe Issues"
+          },
+          "filter_channels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Filter Channels"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "destination",
+          "file_count",
+          "source_bytes",
+          "defaults",
+          "fields",
+          "subframe_issues",
+          "filter_channels"
+        ],
+        "title": "ImportPreviewGroupOut"
+      },
       "ImportPreviewProgress": {
         "properties": {
           "total": {
@@ -37010,6 +38795,35 @@
           "completed"
         ],
         "title": "ImportPreviewProgress"
+      },
+      "ImportPreviewValue": {
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "header",
+              "user",
+              "unknown"
+            ],
+            "title": "Source"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Files"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "source",
+          "files"
+        ],
+        "title": "ImportPreviewValue"
       },
       "ImportProgressSummary": {
         "properties": {
@@ -37649,6 +39463,21 @@
               }
             ],
             "title": "Optical Accessory Id"
+          },
+          "camera_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "imaging",
+                  "guiding"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Role"
           }
         },
         "additionalProperties": false,
@@ -37708,6 +39537,21 @@
               }
             ],
             "title": "Optical Accessory Id"
+          },
+          "camera_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "imaging",
+                  "guiding"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Role"
           },
           "effective_focal_length_mm": {
             "anyOf": [
@@ -42853,16 +44697,29 @@
             "title": "Request Id"
           },
           "expected_revision": {
-            "type": "integer",
-            "minimum": 1.0,
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Expected Revision"
+          },
+          "confirm_subframes": {
+            "items": {
+              "$ref": "#/components/schemas/AssetRevisionRef"
+            },
+            "type": "array",
+            "title": "Confirm Subframes"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "request_id",
-          "expected_revision"
+          "request_id"
         ],
         "title": "PublicationRetryBody"
       },
@@ -42921,6 +44778,21 @@
               }
             ],
             "title": "Optical Accessory Id"
+          },
+          "camera_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "imaging",
+                  "guiding"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Role"
           }
         },
         "additionalProperties": false,
@@ -42959,6 +44831,21 @@
               }
             ],
             "title": "Optical Accessory Id"
+          },
+          "camera_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "imaging",
+                  "guiding"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Role"
           },
           "effective_focal_length_mm": {
             "anyOf": [
@@ -43636,6 +45523,31 @@
         ],
         "title": "ServiceHealth"
       },
+      "SetupAccessory": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "focuser",
+              "off_axis_guider",
+              "filter_wheel",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "name"
+        ],
+        "title": "SetupAccessory"
+      },
       "SetupEquipmentChoice": {
         "properties": {
           "source": {
@@ -43684,6 +45596,31 @@
           "expected_revision"
         ],
         "title": "SetupEquipmentChoice"
+      },
+      "SetupSoftware": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SetupSoftware"
       },
       "SoftwareBinding": {
         "additionalProperties": false,

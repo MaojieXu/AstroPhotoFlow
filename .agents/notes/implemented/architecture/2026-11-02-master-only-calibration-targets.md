@@ -1,21 +1,19 @@
 # Agent Note: 校准只绑定固定 Master 版本
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-原始校准组、用途不相符的素材与可应用 Master 容易混淆。
+原始校准组、用途不相符的素材和可应用的 Master 容易混淆；如果绑定浮动组，后续替换母版会静默改变历史科学关系。
 
 ## Decision
 
-只接受适用槽位的固定 Master 素材版本，保留消费者和 Master 来源的历史固定组。
+校准槽位只接受适配的固定 Master 素材版本，并保留消费者、来源与固定版本关系。未配置、明确不用、不适用和继承分别表达；绑定本身不等于已经执行校准，未知的相机、温度、读出模式与处理历史不自动补成确定值。
 
 ## Alternatives considered
 
-旧组目标列被移除。存在旧 raw 绑定的库显式拒绝迁移。
+绑定原始校准组会随组内容变化而漂移；按每张子帧单独绑定会产生大量重复记录且难以解释。当前选择固定 Master 版本加显式槽位。
 
 ## Consequences
 
-既有科学关系不会被迁移静默丢弃。新库中的未配置、明确不用、不适用及继承分别显示。
-
-依据见 [提交 ae43fe41](https://github.com/MaojieXu/AstroPhotoFlow/commit/ae43fe41e80cbed621c4fbc51c9418f64b2746f0)、[test-matrix.md L16](https://github.com/MaojieXu/AstroPhotoFlow/blob/a3857c745b63d830800dfe49362a39480fe69788/docs/development/test-matrix.md#L16)。 相关笔记见 [校准组与固定版本绑定](../feature/2026-10-25-versioned-calibration-bindings.md)。
+替换母版必须新建绑定并留下回执；旧 raw 绑定不会被静默迁移；界面和接口要区分“已绑定待核实”和“兼容性已确认”。

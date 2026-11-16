@@ -1,21 +1,26 @@
 """Explicit file intake; grouping and metadata decisions belong to the Agent."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from fastmcp import FastMCP
 from fastmcp.dependencies import Depends
+from pydantic import Field
 from astrophotoflow.client import AssetClient
 from astrophotoflow.contracts.common import UuidInput
 from astrophotoflow.contracts.image_calibration import CalibrationPatch
 from astrophotoflow.contracts.image_imports import (
     ConfirmedFile,
+    ExplicitImportBatch,
+    ImageImportPreviewOut,
+    ImageImportPreviewRequest,
     ImageImportReceipt,
     ImageInspectionOut,
     ImageInspectionPage,
     ImportDefaults,
     InspectionQuery,
 )
-from astrophotoflow.contracts.image_management import ImageName, Revision
+from astrophotoflow.contracts.import_batches import BatchOut
+from astrophotoflow.contracts.image_management import AssetRevisionRef, ImageName, Revision
 from astrophotoflow.contracts.imports import ImportAccepted, ImportCreate, ImportRootEntryPage, PhotoImportOptions
 from astrophotoflow.interfaces.mcp.composition import tool_namespace
 from astrophotoflow.interfaces.mcp.errors import service_errors
@@ -26,6 +31,27 @@ IMPORT_CONFIRMATION_PROMPT = " Before importing, summarize the exact file scope/
 
 def build_server() -> FastMCP:
     mcp = tool_namespace("imports")
+
+    @mcp.tool(
+        name="preflight",
+        description="Preview the exact proposed import groups, defaults and file counts/bytes before confirmation. "
+        "Optional group_by suggests explicit file selections; filter aliases describe channels only. File detail shows header evidence, separate filename hints "
+        "and device candidates, never device identity. No files are registered or copied. 导入 预览 分组 亮场 母版 通道 设备",
+    )
+    @service_errors
+    def preflight(body: ImageImportPreviewRequest, *, client: AssetClient = Depends(service_client)) -> ImageImportPreviewOut:
+        return ImageImportPreviewOut.model_validate(client.image_imports_preflight(body), strict=False)
+
+    @mcp.tool(
+        name="import_groups",
+        description="Queue the exact confirmed groups from one inspection under one request ID. "
+        "Pass the review_token from preflight with the same ordered files, destination, metadata and calibration. "
+        "Rejects any invalid group before scheduling; use tasks status/wait for batch progress. 批量 导入 分组 进度"
+        + IMPORT_CONFIRMATION_PROMPT,
+    )
+    @service_errors
+    def import_groups(body: ExplicitImportBatch, *, client: AssetClient = Depends(service_client)) -> BatchOut:
+        return client.submit_import_batch(body)
 
     @mcp.tool(
         name="inspect",
@@ -82,6 +108,31 @@ def build_server() -> FastMCP:
                 accept_unknown=accept_unknown,
                 project_id=project_id,
                 project_base_revision=project_base_revision,
+            ),
+            strict=False,
+        )
+
+    @mcp.tool(
+        name="import_assets",
+        description="Import an ordered selection as independent images in one managed batch; mixed Master Dark/Flat/Bias and subframes may be submitted together. The observed header classification is retained unless explicitly overridden. Query or wait on the original request_id. 批量 导入 独立 母版 主帧 校准 暗场 平场"
+        + IMPORT_CONFIRMATION_PROMPT,
+    )
+    @service_errors
+    def import_assets(
+        request_id: UuidInput,
+        scan_id: UuidInput,
+        files: Annotated[list[ConfirmedFile], Field(min_length=1)],
+        defaults: ImportDefaults | None = None,
+        accept_unknown: bool = False,
+        project_id: UuidInput | None = None,
+        project_base_revision: Revision | None = None,
+        *,
+        client: AssetClient = Depends(service_client),
+    ) -> ImageImportReceipt:
+        return ImageImportReceipt.model_validate(
+            client.image_imports_import_assets(
+                request_id, scan_id, files, defaults=defaults, accept_unknown=accept_unknown,
+                project_id=project_id, project_base_revision=project_base_revision,
             ),
             strict=False,
         )
@@ -162,14 +213,16 @@ def build_server() -> FastMCP:
 
     @mcp.tool(
         name="retry_publication",
-        description="Retry only failed group publication from an existing import task at the new observed group revision. Never copy or import files again. 图像 导入 关联失败 修复 重试 发布",
+        description="Retry publication from an existing import task without copying. Provide the current group revision if a dataset exists. With user confirmation, select unclassified imported assets and their current revisions in confirm_subframes. Query the retry request_id after uncertainty. 图像 导入 关联失败 修复 子帧 重试 发布",
     )
     @service_errors
     def retry_publication(
-        request_id: UuidInput, task_id: UuidInput, expected_revision: Revision, *, client: AssetClient = Depends(service_client)
+        request_id: UuidInput, task_id: UuidInput, expected_revision: Revision | None = None,
+        confirm_subframes: list[AssetRevisionRef] | None = None, *, client: AssetClient = Depends(service_client)
     ) -> ImageImportReceipt:
         return ImageImportReceipt.model_validate(
-            client.image_imports_retry_publication(request_id=request_id, task_id=task_id, expected_revision=expected_revision),
+            client.image_imports_retry_publication(request_id=request_id, task_id=task_id, expected_revision=expected_revision,
+                                                   **({'confirm_subframes': confirm_subframes} if confirm_subframes else {})),
             strict=False,
         )
 

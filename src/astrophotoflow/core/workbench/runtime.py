@@ -54,7 +54,7 @@ def uv_environment(runtime: Path) -> dict[str, str]:
 
 def run_command(command: list[str], env: dict[str, str] | None = None) -> None:
     try:
-        subprocess.run(command, check=True, env=env)
+        subprocess.run(command, check=True, env=env, stdout=sys.stderr)
     except subprocess.CalledProcessError as exc:
         raise WorkbenchError(f"runtime准备命令失败（{exc.returncode}）；修复上述错误后重新执行apf runtime prepare。") from exc
 

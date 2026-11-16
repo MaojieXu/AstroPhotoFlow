@@ -44,18 +44,27 @@
 - 默认上限 4000，`frontend/AGENTS.md` 与 `engine/**` 是外部代码，不纳入检查。
 - `AGENTS.md` 不放状态、计划与历史；入口和事实交给 `docs/`。
 
+## 研究与复用
+
+- 非平凡任务先查仓库现有实现、模块文档、测试与公开入口，再查标准库、已装依赖和官方文档；只有确认没有合适能力时才新增代码或依赖。
+- 官方 API、版本与限制必须来自可核对的文档或源码，不凭记忆编造；无法核实时明确列为未知。
+- 设计前比较复用、组合与自写的成本；优先简单、可验证、可维护的方案，不为单次需求预建抽象。
+- 简单修复可跳过设计流程；涉及数据语义、模块边界、发布流程或不可逆取舍时先写 Note。
+
 ## Agent Notes
 
-- 路径即状态：`.agents/notes/implemented/<class>/YYYY-MM-DD-slug.md`，class 取 `feature`、`bug-fix`、`simplification`、`architecture`、`process`、`testing`。
-- 写完一个非显然的决定、修复或简化后补一条；只写已经发生的事，不写计划。
-- 固定头 `# Agent Note: <title>`、空行、`Status: Implemented`，正文按 Problem → Decision → Alternatives considered → Consequences 排列。
-- 禁止 `INDEX.md`，禁止在笔记里写 Proposal、Plan、验收标准；笔记一旦写就视为不可变，后续改变另写一条并链接前一条。
+- 路径即状态：`.agents/notes/{proposed,implemented,rejected}/<class>/YYYY-MM-DD-slug.md`，class 取 `feature`、`bug-fix`、`simplification`、`architecture`、`process`、`testing`。
+- 只在决定具有长期维护价值时写；已实现写 `Status: implemented`，正文为 Problem、Decision、Alternatives considered、Consequences；提议写 `Status: proposed`，增加 Proposal、Acceptance criteria、Risks；拒绝写 `Status: rejected — 理由`，保留 Problem、Proposal、Alternatives considered。
+- `Alternatives considered` 必须记录真实备选及失败原因；没有比较就写未比较，不编造。已实现笔记只写已发生事实，禁止 Proposal、Plan、Acceptance criteria。
+- 禁止 `INDEX.md`。一个决定只由一个活动笔记拥有；被取代时新建笔记并链接旧笔记。旧笔记与 `archived/` 只用于追溯，不是当前权威。
+- 归档路径 `.agents/notes/archived/legacy-<date>/`，保留原相对路径与校验清单；归档文件冻结，不编辑、移动、翻译或删除。
 
 ## Skills
 
 - 位置 `.agents/skills/<kebab-name>/SKILL.md`；frontmatter 必含 `name` 与 `description`，name 与目录同名。
 - 正文写触发条件、步骤、入口命令，细节链接 `docs/`；单个技能正文不超过 8000 非空白字符。
 - 技能是按需加载的过程说明，不重复文档事实，不内嵌大段接口表。
+- 非平凡任务先读 `research-first`；实现按 `implementation`；评审用 `code-review`；收敛用 `simplification`；记录用 `note`；提交验证用 `pre-push`。既有技能已覆盖的主题不另建同功能技能。
 
 ## 门禁
 

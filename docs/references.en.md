@@ -18,8 +18,8 @@ Interface fields, types, required flags, and status codes follow the actual rout
 
 - HTTP: the domain service serves `/openapi.json`; Swagger `/docs` and ReDoc `/redoc` are disabled.
 - The web page reaches the domain service through the same-origin `/astrophotoflow/api/v1` proxy, while the CLI and MCP use `/api/v1` directly.
-- CLI: `apf --help` lists commands and `apf call-tool TOOL --help` shows one tool's inputs.
-- MCP: the service's `tools/list` returns registered tools and their actual input schemas.
+- CLI: `apf list-tools` emits complete tool definitions offline, and `apf call-tool TOOL --help` shows parameters. Pass strings as plain text; structured `--parameter-json` options accept JSON or `@file-path`. Use `--workspace` to select the target directory. Business output is UTF-8 JSON on stdout; the workspace and errors go to stderr.
+- MCP: `search_tools` returns complete definitions; call a known name directly or through `call_tool`. A client notice that a dynamic name was not listed only means the client did not prevalidate the output schema. Determine success from the error flag and operation receipt.
 - Native page messages: the `x-apf-native-messages` component of the same OpenAPI document, sourced from `src/astrophotoflow/interfaces/http/schema.py`.
 - Python cross-module handoffs: each module's `public.py` and `src/astrophotoflow/contracts`.
 

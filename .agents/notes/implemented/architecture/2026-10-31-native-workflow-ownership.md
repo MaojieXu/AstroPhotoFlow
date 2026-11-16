@@ -1,21 +1,19 @@
-# Agent Note: 取消自研工作流生命周期与完整图副本
+# Agent Note: 工作流生命周期归 ComfyUI 原生
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-自研图管理、运行库和先保存准入与 ComfyUI 原生能力重复。
+自建项目图管理、运行库和保存前置会与 ComfyUI 的画布、草稿、队列、历史和取消重复，并制造两套事实。
 
 ## Decision
 
-把可编辑图、草稿、队列、历史和取消交由 ComfyUI。调用归 software，已检查科学结果归 data，跨模块桥接归 interfaces。
+可编辑图、工作流文件、草稿、自动保存、撤销、转换、队列、执行历史、进度和取消全部交给 ComfyUI 原生体系。平台只补充素材与数据集引用、软件调用事实、已检查科学结果的保存；跨模块装配归 `interfaces`。不建立工作流库、项目图关联、完整运行库或第二套图编辑器。
 
 ## Alternatives considered
 
-10 月 27 日 ADR 曾规划项目图关联、完整运行记录、保存前置及接管。
+早期方案曾规划项目图关联、完整运行记录和保存准入，后来因重复原生能力被取消；重新实现一套图编辑器也被否决。
 
 ## Consequences
 
-旧计划在现代化中取消。未保存草稿、取消和选中结果沿用各自原生或领域机制。
-
-依据见 [提交 679be0cf](https://github.com/MaojieXu/AstroPhotoFlow/commit/679be0cf93b5dabbd25e59ca6375777f5277b111)、[WORKBENCH-WORKFLOWS-0058-native-workflow-execution-and-agent-interaction.md](https://github.com/MaojieXu/AstroPhotoFlow/blob/a3857c745b63d830800dfe49362a39480fe69788/frontend/docs/adr/WORKBENCH-WORKFLOWS-0058-native-workflow-execution-and-agent-interaction.md)、[WORKBENCH-WORKFLOWS-0059-native-editing-save-and-agent-target.md](https://github.com/MaojieXu/AstroPhotoFlow/blob/a3857c745b63d830800dfe49362a39480fe69788/frontend/docs/adr/WORKBENCH-WORKFLOWS-0059-native-editing-save-and-agent-target.md)、[提交 9e27ef51](https://github.com/MaojieXu/AstroPhotoFlow/commit/9e27ef51134ac140b447e3a2ff8c2e9a6c85dd0d)。 相关笔记见 [确立五模块架构基线](2026-10-27-five-module-baseline.md)、[取消接管往返并直接编辑当前画布](../simplification/2026-10-30-direct-local-canvas-edit.md)。
+升级 ComfyUI 时要按原生契约回归画布与队列；调用结果未知时先查原生历史和回执，不自动重放；平台只保存用户明确选择的完整结果。

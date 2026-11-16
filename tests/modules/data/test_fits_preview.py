@@ -11,7 +11,7 @@ from astrophotoflow.modules.data.formats.fits import inspect_fits
 
 def test_bayer_manual_cfa_and_display_presets_do_not_upscale(tmp_path):
     path = tmp_path / "手动-CFA.fits"
-    primary = fits.PrimaryHDU(np.arange(1200 * 2400, dtype=np.uint16).reshape(1200, 2400))
+    primary = fits.PrimaryHDU(np.arange(240 * 480, dtype=np.uint16).reshape(240, 480))
     fits.HDUList([primary]).writeto(path)
     original = path.read_bytes()
 
@@ -299,8 +299,8 @@ def test_bayer_statistics_keep_rgb_cells_and_offsets_together(tmp_path, pattern)
     from astrophotoflow.modules.data.formats.pixels import sample_statistics
     from astrophotoflow.modules.data.formats.fits import read_stretch_pixels
 
-    values = np.arange(600 * 800, dtype=np.float32).reshape(600, 800)
-    mosaic = np.empty((1200, 1600), dtype=np.float32)
+    values = np.arange(120 * 160, dtype=np.float32).reshape(120, 160)
+    mosaic = np.empty((240, 320), dtype=np.float32)
     gains = {"R": 1, "G": 2, "B": 4}
     for dy in range(2):
         for dx in range(2):

@@ -160,9 +160,9 @@ def test_notes_report_bad_filename(repo: Path, write) -> None:
 
 
 def test_notes_report_unknown_class_and_lifecycle(repo: Path, write) -> None:
-    write(repo / '.agents' / 'notes' / 'implemented' / 'other' / '2026-11-06-x.md', '# Agent Note: x\n\nStatus: Implemented\n')
+    write(repo / '.agents' / 'notes' / 'implemented' / 'other' / '2026-11-06-x.md', '# Agent Note: x\n\nStatus: implemented\n')
     assert '未知类别' in messages(v.check_notes(repo))
-    write(repo / '.agents' / 'notes' / 'proposed' / 'process' / '2026-11-06-x.md', '# Agent Note: x\n\nStatus: Proposed\n')
+    write(repo / '.agents' / 'notes' / 'draft' / 'process' / '2026-11-06-x.md', '# Agent Note: x\n\nStatus: implemented\n')
     assert '未知生命周期' in messages(v.check_notes(repo))
 
 
@@ -170,14 +170,69 @@ def test_notes_report_header_and_status(repo: Path, write, note_text: str) -> No
     note = repo / '.agents' / 'notes' / 'implemented' / 'process' / '2026-11-06-demo.md'
     write(note, note_text.replace('# Agent Note: 示例笔记', '# 示例笔记'))
     assert '首行' in messages(v.check_notes(repo))
-    write(note, note_text.replace('Status: Implemented', 'Status: Proposed'))
-    assert 'Status: Implemented' in messages(v.check_notes(repo))
+    write(note, note_text.replace('Status: implemented', 'Status: proposed'))
+    assert 'Status: implemented' in messages(v.check_notes(repo))
 
 
-def test_notes_require_ordered_sections(repo: Path, write, note_text: str) -> None:
+def test_notes_require_ordered_sections(repo: Path, write) -> None:
     note = repo / '.agents' / 'notes' / 'implemented' / 'process' / '2026-11-06-demo.md'
-    write(note, note_text.replace('## Decision', '## Proposal'))
-    assert '章节必须依次为' in messages(v.check_notes(repo))
+    write(note, '# Agent Note: x\n\nStatus: implemented\n\n## Consequences\n\nx\n\n## Problem\n\nx\n\n## Decision\n\nx\n\n## Alternatives considered\n\nx\n')
+    assert '章节顺序必须为' in messages(v.check_notes(repo))
+
+
+def test_notes_forbid_implemented_plan_sections(repo: Path, write, note_text: str) -> None:
+    note = repo / '.agents' / 'notes' / 'implemented' / 'process' / '2026-11-06-demo.md'
+    write(note, note_text + '\n## Proposal\n\nx\n')
+    assert '禁止章节' in messages(v.check_notes(repo))
+
+
+def test_notes_accept_proposed_and_rejected(repo: Path, write) -> None:
+    write(
+        repo / '.agents' / 'notes' / 'proposed' / 'feature' / '2026-11-06-plan.md',
+        '# Agent Note: 计划\n\nStatus: proposed\n\n## Problem\n\nx\n\n## Proposal\n\nx\n\n## Alternatives considered\n\nx\n\n## Acceptance criteria\n\nx\n\n## Risks\n\nx\n',
+    )
+    write(
+        repo / '.agents' / 'notes' / 'rejected' / 'process' / '2026-11-06-no.md',
+        '# Agent Note: 否决\n\nStatus: rejected — 成本过高\n\n## Problem\n\nx\n\n## Proposal\n\nx\n\n## Alternatives considered\n\nx\n',
+    )
+    assert v.check_notes(repo) == []
+
+
+def test_notes_report_duplicate_active_title(repo: Path, write) -> None:
+    write(
+        repo / '.agents' / 'notes' / 'proposed' / 'process' / '2026-11-06-demo.md',
+        '# Agent Note: 示例笔记\n\nStatus: proposed\n\n## Problem\n\nx\n\n## Proposal\n\nx\n\n## Alternatives considered\n\nx\n\n## Acceptance criteria\n\nx\n\n## Risks\n\nx\n',
+    )
+    assert '重复的活动笔记标题' in messages(v.check_notes(repo))
+
+
+def test_notes_archive_manifest_and_legacy_skip(repo: Path, write) -> None:
+    legacy = repo / '.agents' / 'notes' / 'archived' / 'legacy-2026-11-12' / 'implemented' / 'process'
+    old = legacy / '2026-11-01-old.md'
+    write(old, '# Agent Note: old\n\nStatus: Implemented\n\n## Problem\n\n[坏链](missing.md)\n')
+    import hashlib
+
+    digest = hashlib.sha256(old.read_bytes()).hexdigest()
+    write(
+        repo / '.agents' / 'notes' / 'archived' / 'legacy-2026-11-12' / 'MANIFEST.json',
+        json.dumps(
+            {
+                'entries': [
+                    {
+                        'original_path': '.agents/notes/implemented/process/2026-11-01-old.md',
+                        'archived_path': '.agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-01-old.md',
+                        'status': 'Implemented',
+                        'sha256': digest,
+                    }
+                ]
+            },
+            ensure_ascii=False,
+        ),
+    )
+    assert v.check_notes(repo) == []
+    assert v.check_links(repo) == []
+    write(old, '# Agent Note: changed\n')
+    assert '校验值不符' in messages(v.check_notes(repo))
 
 
 def test_notes_forbid_index_and_extra_root_files(repo: Path, write) -> None:

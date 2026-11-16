@@ -23,7 +23,7 @@ def test_native_interrupt_stops_the_owned_real_siril_process():
     assert settings.service_url == 'http://127.0.0.1:32590'
     web = 'http://127.0.0.1:32588'
     original = workspace / 'input' / ('g7-native-cancel-' + uuid4().hex + '.fits')
-    pixels = np.broadcast_to(np.linspace(0.01, 0.8, 4096, dtype=np.float32), (4096, 4096))
+    pixels = np.broadcast_to(np.linspace(0.01, 0.8, 1024, dtype=np.float32), (1024, 1024))
     fits.writeto(original, pixels, fits.Header({'IMAGETYP': 'Light Frame', 'EXPTIME': 10.0}))
     original_hash = hashlib.sha256(original.read_bytes()).hexdigest()
     evidence = root / '.artifacts/reports/modernization/g7/native-siril-cancel.json'

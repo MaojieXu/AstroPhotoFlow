@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections import Counter
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -12,10 +13,12 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from astrophotoflow.core.errors import ApiError, not_found
 from astrophotoflow.modules.data.assets.models import Asset
+from astrophotoflow.modules.data.calibration.models import ImageCalibrationOperation
 from astrophotoflow.modules.data.datasets.models import Dataset, DatasetMember
 from astrophotoflow.modules.data.datasets.service import publish_dataset_members
 from astrophotoflow.modules.data.equipment.snapshots import capture_defaults_snapshot
 from astrophotoflow.modules.data.imports.inspection import inspect_sources, read_manifest, source_stamp
+from astrophotoflow.modules.data.imports.metadata import current_classification
 from astrophotoflow.modules.data.imports.models import AssetTask, AssetTaskItem
 
 @dataclass(frozen=True)
@@ -73,6 +76,9 @@ def _merge_metadata(defaults, individual):
 
 def _fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+
+def import_selection_token(body):
+    return _fingerprint(body.model_dump(mode='json', include={'scan_id', 'groups'}, exclude_unset=True))
 _FITS_DATETIME = re.compile('\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}')
 
 def _fits_time_cards(hdus):
@@ -126,9 +132,10 @@ def context_for_image_item(task_data, item):
     plan = task_data.image_import_plan['files'][item.root_item_id]
     return replace(task_data, classification=deepcopy(plan['metadata'].get('classification', {})), parameters=deepcopy(plan['metadata'].get('parameters', {})), import_defaults_snapshot=deepcopy(plan['defaults_snapshot']), notes=plan.get('notes'), calibration_status=plan.get('calibration_status', 'Unknown'), calibration_reason=plan.get('calibration_reason'))
 
-def _selected_entries(settings, request):
-    manifest = read_manifest(settings, request['scan_id'])
-    entries = {item['id']: item for item in manifest['files']}
+def _selected_entries(settings, request, *, entries=None):
+    if entries is None:
+        manifest = read_manifest(settings, request['scan_id'])
+        entries = {item['id']: item for item in manifest['files']}
     selected = []
     for item in request['files']:
         entry = entries.get(item['file_id'])
@@ -144,7 +151,38 @@ def _selected_entries(settings, request):
         selected.append(entry)
     return selected
 
-def submit_image_import(session, settings, body):
+def _validate_group_classification(request, entries):
+    rejected = group_classification_issues(request, entries)
+    if rejected:
+        raise ApiError(
+            422, 'INVALID_REFERENCE', 'Dataset imports require confirmed subframes before copying.',
+            [{'path': f'files.classification.frame_class.{value}', 'message': str(count)}
+             for value, count in sorted(rejected.items())],
+            message_key='import_group_requires_subframes', message_params={'count': sum(rejected.values())},
+        )
+
+def group_classification_issues(request, entries):
+    if request['destination']['mode'] == 'standalone':
+        return {}
+    defaults = request.get('defaults', {}).get('metadata')
+    rejected = Counter()
+    for item, entry in zip(request['files'], entries, strict=True):
+        metadata = _merge_metadata(defaults, item.get('metadata'))
+        classification, _ = current_classification(
+            metadata.get('classification', {}), entry['observed'].get('classification', {}), {},
+        )
+        frame_class = classification['frame_class']
+        if frame_class != 'subframe':
+            rejected[frame_class or 'unknown'] += 1
+    return dict(rejected)
+
+def _publication_request(session, request_id):
+    row = session.get(ImageCalibrationOperation, str(request_id))
+    if row is not None and row.response.get('operation') == 'retry_import_publication':
+        return row.response['result']
+    return None
+
+def submit_image_import(session, settings, body, *, scan_entries=None):
     """Accept exact file identities once, freezing all manual and device choices."""
     request = _dump(body)
     request['destination']['mode'] = body.destination.mode
@@ -158,7 +196,11 @@ def submit_image_import(session, settings, body):
         if previous.request_fingerprint != fingerprint:
             raise ApiError(409, 'IMPORT_REQUEST_CONFLICT', 'This request_id belongs to a different import.', message_key='this_request_id_belongs_to_a_different_import')
         return ImageImportAcceptance(image_import_receipt(session, previous), False)
-    entries = _selected_entries(settings, request)
+    if _publication_request(session, body.request_id) is not None:
+        raise ApiError(409, 'IMPORT_REQUEST_CONFLICT', 'This request_id belongs to a publication retry.',
+                       message_key='import_request_identity_conflict')
+    entries = _selected_entries(settings, request, entries=scan_entries)
+    _validate_group_classification(request, entries)
     destination = request['destination']
     target_id = None
     if destination['mode'] == 'new_dataset':
@@ -214,20 +256,40 @@ def submit_image_import(session, settings, body):
     session.flush()
     return ImageImportAcceptance(image_import_receipt(session, task), True)
 
-def image_import_receipt(session, task, *, items_limit=50, items_offset=0):
+def image_import_receipt(session, task, *, items_limit=50, items_offset=0, summary_only=False):
     rows = _family_items(session, task)
     publication = deepcopy((task.image_import_plan or {}).get('publication', {'state': 'not_requested'}))
     positions = publication.pop('positions', {})
     published = set(publication.get('published_file_ids', []))
-    states = {identity: (status, evidence) for identity, status, evidence in session.execute(select(Asset.id, Asset.calibration_status, Asset.calibration_evidence).where(Asset.id.in_([row.asset_id for row in rows if row.asset_id])))}
-    items = []
+    publication_errors = publication.get('errors') or []
+    errors_by_file = {}
+    for error in publication_errors:
+        errors_by_file.setdefault(error.get('file_id'), []).append(error)
+    page = [] if summary_only else rows[items_offset:items_offset + items_limit]
+    asset_ids = [row.asset_id for row in page if row.asset_id]
+    states = {identity: (status, evidence) for identity, status, evidence in session.execute(
+        select(Asset.id, Asset.calibration_status, Asset.calibration_evidence).where(Asset.id.in_(asset_ids))
+    )} if asset_ids else {}
+
+    def errors_for(row):
+        shared = errors_by_file.get(None, []) if row.root_item_id not in published and row.content_status == 'available' else []
+        return ([row.error] if row.error else []) + errors_by_file.get(row.root_item_id, []) + shared
+
+    failures = Counter()
     for row in rows:
-        row_errors = ([deepcopy(row.error)] if row.error else []) + [deepcopy(error) for error in publication.get('errors', []) if error.get('file_id') == row.root_item_id or (not error.get('file_id') and row.root_item_id not in published and (row.content_status == 'available'))]
+        failures.update({(error.get('code', 'IMPORT_FAILED'), error.get('message')) for error in errors_for(row)})
+    failure_summary = [
+        {'code': code, 'message': message, 'affected_files': count}
+        for (code, message), count in sorted(failures.items(), key=lambda item: (-item[1], item[0][0], item[0][1] or ''))
+    ]
+    items = []
+    for row in page:
+        row_errors = deepcopy(errors_for(row))
         if row.root_item_id in published:
             publication_status, calibration_binding_status = ('published', 'saved')
         elif publication.get('state') == 'conflict':
             publication_status, calibration_binding_status = ('conflict', 'pending')
-        elif any((error.get('file_id') == row.root_item_id for error in publication.get('errors', []))):
+        elif row.root_item_id in errors_by_file:
             publication_status, calibration_binding_status = ('excluded', 'blocked')
         elif row.content_status != 'available' or row.metadata_status not in {'available', 'unsupported'}:
             publication_status, calibration_binding_status = ('not_ready', 'not_checked')
@@ -238,13 +300,24 @@ def image_import_receipt(session, task, *, items_limit=50, items_offset=0):
         items.append({'file_id': row.root_item_id, 'task_item_id': row.id, 'asset_id': row.asset_id, 'status': row.status, 'originals': row.content_status, 'metadata': row.metadata_status, 'previews': row.preview_status, 'member_position': positions.get(row.asset_id), 'error': row.error, 'publication_status': publication_status, 'calibration_binding_status': calibration_binding_status, 'calibration_status': status, 'calibration_evidence': evidence or {}, 'errors': row_errors})
     family = _task_family(session, task)
     active = any((member.status in {'queued', 'running', 'cancelling'} for member in family))
-    return {'organization_recovery': (task.report or {}).get('organization_recovery'), 'destination': (task.report or {}).get('destination'), 'request_id': task.request_id, 'task_id': task.id, 'status': 'running' if active and task.status not in {'queued', 'running', 'cancelling'} else task.status, 'state': 'running' if active else 'needs_attention' if task.status != 'completed' else 'completed', 'stages': {'registration': {'total': len(rows), 'registered': sum((row.asset_id is not None for row in rows))}, 'originals': {'available': sum((row.content_status == 'available' for row in rows)), 'total': len(rows)}, 'metadata': {'available': sum((row.metadata_status == 'available' for row in rows)), 'total': len(rows)}, 'publication': publication, 'calibration': publication.get('calibration', {}), 'previews': {'available': sum((row.preview_status == 'available' for row in rows)), 'total': len(rows)}}, 'items': items[items_offset:items_offset + items_limit], 'items_total': len(rows), 'items_limit': items_limit, 'items_offset': items_offset, 'next_poll_seconds': 5 if active else None, 'error': task.error}
+    if summary_only:
+        for key in ('errors', 'bindings', 'binding', 'published_file_ids', 'calibration'):
+            publication.pop(key, None)
+    return {'organization_recovery': (task.report or {}).get('organization_recovery'), 'destination': (task.report or {}).get('destination'), 'request_id': task.request_id, 'task_id': task.id, 'status': 'running' if active and task.status not in {'queued', 'running', 'cancelling'} else task.status, 'state': 'running' if active else 'needs_attention' if task.status != 'completed' else 'completed', 'stages': {'registration': {'total': len(rows), 'registered': sum((row.asset_id is not None for row in rows))}, 'originals': {'available': sum((row.content_status == 'available' for row in rows)), 'total': len(rows)}, 'metadata': {'available': sum((row.metadata_status == 'available' for row in rows)), 'total': len(rows)}, 'publication': publication, 'calibration': publication.get('calibration', {}), 'previews': {'available': sum((row.preview_status == 'available' for row in rows)), 'total': len(rows)}}, 'items': items, 'items_total': len(rows), 'items_limit': items_limit, 'items_offset': items_offset, 'next_poll_seconds': 5 if active else None, 'error': task.error, 'failures': failure_summary}
 
-def get_image_import(session, request_id):
+def get_image_import(session, request_id, *, summary_only=False):
     task = session.scalar(select(AssetTask).where(AssetTask.request_id == str(request_id)))
+    retry = None
+    if task is None:
+        retry = _publication_request(session, request_id)
+        if retry is not None:
+            task = session.get(AssetTask, retry['task_id'])
     if task is None:
         raise not_found()
-    return image_import_receipt(session, task)
+    receipt = image_import_receipt(session, task, summary_only=summary_only)
+    if retry is not None:
+        receipt['organization_recovery'] = retry['recovery']
+    return receipt
 
 def get_image_import_task(session, task_id, *, items_limit=50, items_offset=0):
     task = session.get(AssetTask, str(task_id))
@@ -377,11 +450,16 @@ def finish_image_import(database, task_id):
             root.report = {key: value for key, value in (root.report or {}).items() if key != 'dataset_publish_error'}
 
 def retry_image_publication(session, task_id, body):
+    from astrophotoflow.modules.data.calibration.service import replay_operation, save_operation
+
     task = session.get(AssetTask, str(task_id))
     if task is None or not task.image_import_plan:
         raise not_found()
     root = session.get(AssetTask, task.image_import_plan.get('root_task_id', task.id))
     request = _dump(body)
+    request['expected_revision'] = body.expected_revision
+    if not body.confirm_subframes:
+        request.pop('confirm_subframes', None)
     if request['task_id'] != str(task_id):
         raise ApiError(422, 'INVALID_REFERENCE', 'Publication task_id does not match the requested import task.', message_key='publication_task_id_does_not_match_the_requested_import_task')
     fingerprint = _fingerprint(request)
@@ -392,10 +470,27 @@ def retry_image_publication(session, task_id, body):
         return image_import_receipt(session, root)
     if any((member.status in {'queued', 'running', 'cancelling'} for member in _task_family(session, root))):
         raise ApiError(409, 'TASK_STATE_CONFLICT', 'Wait for import originals before retrying publication.', message_key='wait_for_import_originals_before_retrying_publication')
-    publish_image_import(session, root, expected_revision=request['expected_revision'])
-    plan = deepcopy(root.image_import_plan)
-    plan['publication_requests'] = {**plan.get('publication_requests', {}), request['request_id']: {'fingerprint': fingerprint}}
-    root.image_import_plan = plan
+    operation = 'retry_import_publication'
+    if replay_operation(session, body.request_id, operation, request) is not None:
+        return image_import_receipt(session, root)
+    original_task_id = session.scalar(select(AssetTask.id).where(AssetTask.request_id == request['request_id']))
+    if original_task_id is not None and original_task_id != root.id:
+        raise ApiError(409, 'IMPORT_REQUEST_CONFLICT', 'This request_id was used by another import operation.',
+                       message_key='import_request_identity_conflict')
+    destination = root.image_import_plan['destination']
+    if (destination['mode'] != 'standalone' and root.target_dataset_id
+            and session.get(Dataset, root.target_dataset_id) is not None and body.expected_revision is None):
+        raise ApiError(409, 'REVISION_CONFLICT', 'Read the destination dataset again before publishing.',
+                       message_key='read_the_destination_dataset_again_before_appending')
+    if body.confirm_subframes:
+        _confirm_publication_subframes(session, root, body.confirm_subframes)
+    publish_image_import(session, root, expected_revision=body.expected_revision)
+    plan = root.image_import_plan
+    recovery = {
+        'request_id': request['request_id'], 'mode': 'retry_publication',
+        'confirmed_subframes': len(body.confirm_subframes), 'state': plan['publication']['state'],
+    }
+    root.report = {**(root.report or {}), 'organization_recovery': recovery}
     if not root.image_import_plan['publication'].get('errors'):
         root.report = {key: value for key, value in (root.report or {}).items() if key != 'dataset_publish_error'}
     rows = _family_items(session, root)
@@ -403,5 +498,31 @@ def retry_image_publication(session, task_id, body):
     failed = publication.get('state') != 'published' or bool(publication.get('errors')) or any((item.content_status != 'available' or item.metadata_status not in {'available', 'unsupported'} for item in rows))
     if root.status not in {'cancelled', 'interrupted'}:
         root.status = 'completed_with_errors' if failed and any((item.content_status == 'available' for item in rows)) else 'failed' if failed else 'completed'
+    save_operation(session, body.request_id, operation, request, {'task_id': root.id, 'recovery': recovery},
+                   message='Publication retried using existing originals.')
     session.flush()
     return image_import_receipt(session, root)
+
+
+def _confirm_publication_subframes(session, root, selection):
+    from astrophotoflow.contracts.image_management import AssetMetadataChange, ImageChanges
+    from astrophotoflow.modules.data.assets.image_management import update_image_metadata_batch
+    from astrophotoflow.modules.data.assets.metadata import asset_classification
+
+    plan = root.image_import_plan
+    published = set(plan.get('publication', {}).get('published_file_ids', []))
+    eligible = {item.asset_id for item in _family_items(session, root)
+                if item.root_item_id not in published and item.content_status == 'available'}
+    changes = []
+    for item in selection:
+        identity = str(item.asset_id)
+        asset = session.get(Asset, identity) if identity in eligible else None
+        if (plan['destination']['mode'] == 'standalone' or asset is None
+                or (asset_classification(asset) or {}).get('frame_class') is not None):
+            raise ApiError(422, 'INVALID_REFERENCE', 'Confirm only unclassified, unpublished originals from this group.',
+                           message_key='import_publication_subframe_repair_selection')
+        changes.append(AssetMetadataChange(
+            asset_id=item.asset_id, expected_revision=item.expected_revision,
+            changes=ImageChanges.model_validate({'classification': {'frame_class': 'subframe'}}),
+        ))
+    update_image_metadata_batch(session, changes)

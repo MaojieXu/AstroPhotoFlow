@@ -1,0 +1,1591 @@
+{
+  "legacy_id": "legacy-2026-11-12",
+  "archived_at": "2026-11-12",
+  "source_root": ".agents/notes",
+  "entries": [
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-22-comfyui-extension-baseline.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-22-comfyui-extension-baseline.md",
+      "status": "Implemented",
+      "sha256": "fbbce320273f8338b3f0958d4bff090d72233d3da16be760a36ecca32182bb38",
+      "bytes": 794,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-22-library-database-foundation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-22-library-database-foundation.md",
+      "status": "Implemented",
+      "sha256": "ee246bcdecd4e2e1d0783987f454fbcd8e81b3aed2b61e3db8518c9b16a1be37",
+      "bytes": 639,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-22-separate-science-and-display.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-22-separate-science-and-display.md",
+      "status": "Implemented",
+      "sha256": "7f63f576586b492e7229f7d18f8a02c78736027b6cbe54b3fa2ec3c0b6aba621",
+      "bytes": 774,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-25-decouple-equipment-history.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-25-decouple-equipment-history.md",
+      "status": "Implemented",
+      "sha256": "0d62218a5835e76ccdfeba61c841d99fd0879597a61f10b3a44c52276d3b2955",
+      "bytes": 565,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-25-module-contracts-workspace-isolation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-25-module-contracts-workspace-isolation.md",
+      "status": "Implemented",
+      "sha256": "60117ec512102e54595908be6c7f24303865825583c7195f6ed42f1e9da717e0",
+      "bytes": 737,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-25-native-page-graph-location.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-25-native-page-graph-location.md",
+      "status": "Implemented",
+      "sha256": "b638220f72aa299dfacc497cf66147c5aa82c1a49bc76765a4271853bfddde1c",
+      "bytes": 957,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-25-native-web-workbench.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-25-native-web-workbench.md",
+      "status": "Implemented",
+      "sha256": "2e22024f93261a56566bc25d34683a348f877796e721545570ef6be956bf21ff",
+      "bytes": 873,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-25-one-mounted-graph-and-native-sidebar.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-25-one-mounted-graph-and-native-sidebar.md",
+      "status": "Implemented",
+      "sha256": "fe168562797a17531a238316e599da6558e17d7671c8bff626999d0388ab8959",
+      "bytes": 1129,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-25-register-before-import-processing.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-25-register-before-import-processing.md",
+      "status": "Implemented",
+      "sha256": "c22219d79815d63ca6f4e471f351f3bd0a39917337d8c94c6aa6825cccccbd67",
+      "bytes": 683,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-25-unified-source-build-layout.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-25-unified-source-build-layout.md",
+      "status": "Implemented",
+      "sha256": "d4b203768e4b5cbfca79ca74b2ebf23bcec8c3808ff1e8e16fdede9fa39325c1",
+      "bytes": 539,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-26-native-progress-status-hints.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-26-native-progress-status-hints.md",
+      "status": "Implemented",
+      "sha256": "b3e1a1041d655416bb2d5f3bdcad8568ecc8bb4f221b936a8ea857d2d0023328",
+      "bytes": 909,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-26-organize-platform-and-native-ui.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-26-organize-platform-and-native-ui.md",
+      "status": "Implemented",
+      "sha256": "842565c233457486076aa3beb61583603d1ecd96cad94aa0df7ac3090a0af6d0",
+      "bytes": 585,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-27-controlled-workbench-lifecycle.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-27-controlled-workbench-lifecycle.md",
+      "status": "Implemented",
+      "sha256": "839d289d01f0587224c9cba18c98e1f84337d532f7f593acfe2c89925934e3ba",
+      "bytes": 919,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-27-five-module-baseline.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-27-five-module-baseline.md",
+      "status": "Implemented",
+      "sha256": "05af51e3d7124e80713ec9b8a05f3f0a14bac07e70622449aa637d9f943b4e99",
+      "bytes": 833,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-30-bundle-sdk-v2-named-io.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-30-bundle-sdk-v2-named-io.md",
+      "status": "Implemented",
+      "sha256": "3946fea01c691a288a14e97a04e01704ff136b6589c77ef693e3fe8f17c9e6cd",
+      "bytes": 987,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-31-library-queries-in-sql.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-31-library-queries-in-sql.md",
+      "status": "Implemented",
+      "sha256": "38b67f8819e1a9dce3413ba5b04a86effe4802ff0934ca6b3f0483fe4fdc6b06",
+      "bytes": 725,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-31-native-workflow-ownership.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-31-native-workflow-ownership.md",
+      "status": "Implemented",
+      "sha256": "6169e6f8d8da65ccd5eabe2e26cf3fe733daa732d3ce08f5d269546cd71bd06e",
+      "bytes": 1550,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-10-31-pin-tools-and-generate-contracts.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-10-31-pin-tools-and-generate-contracts.md",
+      "status": "Implemented",
+      "sha256": "661b7fd0af32d713f3fb741b1b8cda7baf3abc6b5ede16beb7b8a1927f89204c",
+      "bytes": 916,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-01-file-ownership-and-siril-decoupling.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-01-file-ownership-and-siril-decoupling.md",
+      "status": "Implemented",
+      "sha256": "9d43df0360036d06770b1862825c2e08617def4c4a3587199a254c20822838b5",
+      "bytes": 1064,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-01-official-fastmcp-and-generated-cli.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-01-official-fastmcp-and-generated-cli.md",
+      "status": "Implemented",
+      "sha256": "eec905d0d41b732810039254f2ee2f07769e12f0aba15628d3e4f94a9f3ae459",
+      "bytes": 848,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-01-separate-format-source-media-and-cache.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-01-separate-format-source-media-and-cache.md",
+      "status": "Implemented",
+      "sha256": "7303582603c589dc0de868e1bda8359ab23eeba152801315637ebec4cec85707",
+      "bytes": 1031,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-01-typed-software-call-facts.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-01-typed-software-call-facts.md",
+      "status": "Implemented",
+      "sha256": "1342ffb098a537a54cb1477a47a25d9bc51a6a5b54b81feca224a997a0b55564",
+      "bytes": 788,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-01-workspace-editable-node-definitions.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-01-workspace-editable-node-definitions.md",
+      "status": "Implemented",
+      "sha256": "1292b0783d67425f3c740e0c41ea234ec0bd4e4c31283630d925447469c669e6",
+      "bytes": 1004,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-01-workspace-private-ui-boundaries.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-01-workspace-private-ui-boundaries.md",
+      "status": "Implemented",
+      "sha256": "17fd073fe7202bc619db4551ce9a8260c6c226b70b9d89f4e5ff7ec6cc351250",
+      "bytes": 892,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-02-bounded-library-task-summaries.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-02-bounded-library-task-summaries.md",
+      "status": "Implemented",
+      "sha256": "947a71e0d89a537cf5290e05d31b94637bbeae868fb8e236b3c9b25d2e387657",
+      "bytes": 755,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/architecture/2026-11-02-master-only-calibration-targets.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/architecture/2026-11-02-master-only-calibration-targets.md",
+      "status": "Implemented",
+      "sha256": "da6f91dcc3be67db11b737a5f492032d395e99e33bc07615706733107b2b91b8",
+      "bytes": 929,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-24-group-edit-navigation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-24-group-edit-navigation.md",
+      "status": "Implemented",
+      "sha256": "9931c6fce1ca506e7a0942924f6ef51715841bd68e0e1cde0d362d707e946e37",
+      "bytes": 508,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-calibration-view-origin.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-calibration-view-origin.md",
+      "status": "Implemented",
+      "sha256": "37b0392e02c2ae232786265743e2ed12975fe841b21d5e1d59aec4bdf8f94824",
+      "bytes": 508,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-exact-fits-preview-sampling.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-exact-fits-preview-sampling.md",
+      "status": "Implemented",
+      "sha256": "aacf7705d36a494fde3eccc6626153ed4969d84278204bfb01243d1d866594cb",
+      "bytes": 540,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-freeze-upload-preset.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-freeze-upload-preset.md",
+      "status": "Implemented",
+      "sha256": "8c4a50e10bb58822485c53832503f889132a26e2cde30c941cefbca904f802d7",
+      "bytes": 638,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-keep-observed-import-classification.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-keep-observed-import-classification.md",
+      "status": "Implemented",
+      "sha256": "638398ea4a12410acc21a32bc43545ea262f5ef97b02876a6941e9fb2ba9a6d1",
+      "bytes": 547,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-metadata-retry-cfa-precedence.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-metadata-retry-cfa-precedence.md",
+      "status": "Implemented",
+      "sha256": "093048fc430e9bb2b66fcbaf2865910607f07c5faf6631b6a9fa1adf2975ed3d",
+      "bytes": 540,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-native-shell-contract-alignment.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-native-shell-contract-alignment.md",
+      "status": "Implemented",
+      "sha256": "db00376262c20ad47f9357518c82822d6d8e2a84c093e7a32b54f0b6f5932df7",
+      "bytes": 526,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-pixinsight-planar-fits.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-pixinsight-planar-fits.md",
+      "status": "Implemented",
+      "sha256": "8c684f9df974241b3631a59c8403b8cc537af8bdf993bafdb0482950c4e2cf92",
+      "bytes": 545,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-preserve-async-view-owner.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-preserve-async-view-owner.md",
+      "status": "Implemented",
+      "sha256": "a60dcc700f794a7419cb38b0ec3925f6b076979673e4846233a569cc3aee36f2",
+      "bytes": 559,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-preview-escape-boundary.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-preview-escape-boundary.md",
+      "status": "Implemented",
+      "sha256": "e2dd2a0d385379ad73823513d19baaed35500206b6b8dd650d60ed620fbb0e9e",
+      "bytes": 524,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-preview-export-no-overwrite.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-preview-export-no-overwrite.md",
+      "status": "Implemented",
+      "sha256": "3f2f8e08a6789dde05e60bb70005ee1a55a31c72fe9d587be5dff949a18592f4",
+      "bytes": 508,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-reject-changed-managed-source.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-reject-changed-managed-source.md",
+      "status": "Implemented",
+      "sha256": "82ddff0b503513f7252246e44ee3ad9e09d24bb306e4b6e1d4ea4ab557b45bd9",
+      "bytes": 653,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-separate-setup-and-preset-generation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-separate-setup-and-preset-generation.md",
+      "status": "Implemented",
+      "sha256": "0b549a1ac349a5d0d6c2270ae89f61a9b5b2d0cf9bd7dc4951de15f1a86084cb",
+      "bytes": 517,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-thumbnail-cache-readiness.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-thumbnail-cache-readiness.md",
+      "status": "Implemented",
+      "sha256": "21102a0af27eb2aed6aef41d6cc5bcd5d0501a9f06ab6db0c6868a4633a33972",
+      "bytes": 665,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-25-trash-recovery.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-25-trash-recovery.md",
+      "status": "Implemented",
+      "sha256": "1ff861d11ade9fe54ceb9267ad5c4589253cf22950fcc213d2095e114071d07f",
+      "bytes": 590,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-28-remove-literal-newline-escapes.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-28-remove-literal-newline-escapes.md",
+      "status": "Implemented",
+      "sha256": "913812fe7a471cd8cc2f80d1c67a6ef71cd913eb7bf9978e966697b353035a12",
+      "bytes": 516,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-29-persist-siril-install-failure.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-29-persist-siril-install-failure.md",
+      "status": "Implemented",
+      "sha256": "d60a77e52c2378849c71b45df006c1efb20904d0c5a2728674bd612bc484b321",
+      "bytes": 852,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-29-siril-execution-local-http-session.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-29-siril-execution-local-http-session.md",
+      "status": "Implemented",
+      "sha256": "ddddc0f34fe3abf2512c9d8924014f6932866c3542d76c70d4d05907a3d38728",
+      "bytes": 787,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-29-siril-v3-node-module-identity.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-29-siril-v3-node-module-identity.md",
+      "status": "Implemented",
+      "sha256": "0e638ffee7295f77f588e480f6df24ee6424a0a8773bffe95ee7dc5c16d7b05a",
+      "bytes": 804,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-batch-bundle-catalogue-reads.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-batch-bundle-catalogue-reads.md",
+      "status": "Implemented",
+      "sha256": "946be45ca1f0fc126f838e254a0004e39094863ba32b178bd9291e1aaf3c4a85",
+      "bytes": 504,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-bundle-catalogue-isolation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-bundle-catalogue-isolation.md",
+      "status": "Implemented",
+      "sha256": "b8723c5dc234f8353ce557788992bee9211d668c870c6c037880799565a7810c",
+      "bytes": 533,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-bundle-snapshot-and-discovery-invariants.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-bundle-snapshot-and-discovery-invariants.md",
+      "status": "Implemented",
+      "sha256": "2abcdbd0653464856fd3e27455dbbe0dc0cd6191ffb494fbf21738af3bff0a24",
+      "bytes": 929,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-fixed-import-and-export-semantics.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-fixed-import-and-export-semantics.md",
+      "status": "Implemented",
+      "sha256": "6b8e8bceba0340ac1337af1fb39d07cb25f7d2ba45ed373c4f6239a5bf7e5af7",
+      "bytes": 722,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-guard-bootstrap-state-and-assets.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-guard-bootstrap-state-and-assets.md",
+      "status": "Implemented",
+      "sha256": "d1a3c24a454e9cb842f903fbd8689a26e2cf7c8edd60f221c955b3a599a74101",
+      "bytes": 587,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-preserve-bundle-edits-clear-stale-nodes.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-preserve-bundle-edits-clear-stale-nodes.md",
+      "status": "Implemented",
+      "sha256": "c0a8154ac2448fcf2752abbb178749766660a6d50542fba3c02605a7780363b1",
+      "bytes": 588,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-retry-transient-windows-bundle-handles.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-retry-transient-windows-bundle-handles.md",
+      "status": "Implemented",
+      "sha256": "132d769396980bc7249120f2a6e033da6689e1fdc198b3ba3c4c1767e38f5d01",
+      "bytes": 546,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-validate-bundle-media-results.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-validate-bundle-media-results.md",
+      "status": "Implemented",
+      "sha256": "717f0229c16b09545cff1ab3af5d989977952c750072895fb8388dca5128d995",
+      "bytes": 548,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-validate-persisted-bundle-results.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-validate-persisted-bundle-results.md",
+      "status": "Implemented",
+      "sha256": "aa70decc874f755edf6692e8ca9e591afdd45d7e08fb0e3713b666749369c750",
+      "bytes": 510,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-30-verify-locale-before-bundle-messages.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-30-verify-locale-before-bundle-messages.md",
+      "status": "Implemented",
+      "sha256": "db47a63c69cb3c76e027fdff8eef19827c9cb06a64e456c8b13558ee92cd1531",
+      "bytes": 615,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-31-fast-queue-and-connected-data.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-31-fast-queue-and-connected-data.md",
+      "status": "Implemented",
+      "sha256": "5e909921d936025ab6aca52f234d790f1d8afea45e0455a6be2c8cac46270ea6",
+      "bytes": 709,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-31-preserve-failed-development-build.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-31-preserve-failed-development-build.md",
+      "status": "Implemented",
+      "sha256": "b0ec88a2aa0c7c05f947459b5308ea4cb4a733da873fdd6bb1a9f95cc2d6a590",
+      "bytes": 636,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-10-31-reconcile-automatic-queue-receipts.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-10-31-reconcile-automatic-queue-receipts.md",
+      "status": "Implemented",
+      "sha256": "caabdd21b57468f620c3c788f0b6935b5c09f9ed7e9e0964fcc00466b479ba77",
+      "bytes": 648,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-01-preserve-data-source-snapshots.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-01-preserve-data-source-snapshots.md",
+      "status": "Implemented",
+      "sha256": "f27557b65a8082cf83f75d30b2b08bc61ed9e6c0193404ffaa9f2dc802bfeb05",
+      "bytes": 529,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-01-preserve-preset-inheritance.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-01-preserve-preset-inheritance.md",
+      "status": "Implemented",
+      "sha256": "d0a46f9660eae33c7f63c6ba06933498861fe8e537595603cbd6b43ae64f2f7f",
+      "bytes": 553,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-first-bootstrap-uses-private-python.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-first-bootstrap-uses-private-python.md",
+      "status": "Implemented",
+      "sha256": "92a3732e3d3e415b189d8336f3539c26a39668a0b8c8c01072f0facfdb514a2d",
+      "bytes": 819,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-ignore-non-build-newline-differences.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-ignore-non-build-newline-differences.md",
+      "status": "Implemented",
+      "sha256": "066dbb9ac9f8d4d2dada5035256157b763a7e0779b1fff90fe8cc7e693b697b5",
+      "bytes": 657,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-isolate-preview-on-view-and-workspace-switch.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-isolate-preview-on-view-and-workspace-switch.md",
+      "status": "Implemented",
+      "sha256": "d7299f9739d4b7e095f2614bdeb2a129ea905a0ca42584308891ba9aff62502c",
+      "bytes": 808,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-keep-import-history-on-lazy-display.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-keep-import-history-on-lazy-display.md",
+      "status": "Implemented",
+      "sha256": "2872a389ef94b5e0e306c7d6cc1a7df7216088e6b996a6c781996b99ccd3d40a",
+      "bytes": 849,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-preflight-import-parameter-parity.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-preflight-import-parameter-parity.md",
+      "status": "Implemented",
+      "sha256": "473186471ea41c699f6574bb26b32daf764a2f3e6953262e92ad4b710435b208",
+      "bytes": 865,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-repair-import-publication-and-active-task-check.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-repair-import-publication-and-active-task-check.md",
+      "status": "Implemented",
+      "sha256": "d7bf82371ace47e5eff9b59d0c101c1e462197d4b49e78e91ebe041321a3bfa6",
+      "bytes": 733,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-scope-frontend-environment-fingerprint.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-scope-frontend-environment-fingerprint.md",
+      "status": "Implemented",
+      "sha256": "bc0e8a4e0e123d6370b0b824c16a28284ad3a58fb9d049c5220c4005c8073f08",
+      "bytes": 636,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-search-chinese-equipment-delete-preflight.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-search-chinese-equipment-delete-preflight.md",
+      "status": "Implemented",
+      "sha256": "10199325f1a04be4470cc3b39fc22f90d04126d49c0f4b37425faaf99bc2cda0",
+      "bytes": 810,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-thumbnail-cache-and-dependency-recovery.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-thumbnail-cache-and-dependency-recovery.md",
+      "status": "Implemented",
+      "sha256": "58f5118a82982cd06fc44da8541a9c081a850997fffd9fb12d881ef72911aabf",
+      "bytes": 901,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-02-verify-thumbnail-content-and-stop-order.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-02-verify-thumbnail-content-and-stop-order.md",
+      "status": "Implemented",
+      "sha256": "78e06fe531c38226809168705f18c1a025780cc06c27bd159e75da2e6001cffb",
+      "bytes": 829,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-06-ci-pnpm-missing.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-06-ci-pnpm-missing.md",
+      "status": "Implemented",
+      "sha256": "5e65b09164db0a2651225e762231d728b38446d87f61edbd6be2ec0f2f0c3292",
+      "bytes": 1643,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-07-align-import-classification-checkbox.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-07-align-import-classification-checkbox.md",
+      "status": "Implemented",
+      "sha256": "c7d60c11cac1943a40163ac39b40ecdc6631840405781cccb6b0b6942f28ad54",
+      "bytes": 1077,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-07-dismiss-workbench-toolbar-popups.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-07-dismiss-workbench-toolbar-popups.md",
+      "status": "Implemented",
+      "sha256": "5d7d9476d5a829e5119bb9efc724c9b593016d1e1ce19f2ef8328d28bde46523",
+      "bytes": 1601,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-07-native-picker-without-compilation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-07-native-picker-without-compilation.md",
+      "status": "Implemented",
+      "sha256": "379e44b7525225de36732cf63c497ce78c3409a44f0c51791aef4b2b77cf040b",
+      "bytes": 991,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-07-place-setup-edit-in-table-row.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-07-place-setup-edit-in-table-row.md",
+      "status": "Implemented",
+      "sha256": "1a68a77575a03ad9086d59508708ab9482092a435030e01f73ddc81bbebe1b0c",
+      "bytes": 1260,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-07-preserve-image-contract-semantics.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-07-preserve-image-contract-semantics.md",
+      "status": "Implemented",
+      "sha256": "79ca4bbfc77c1f421b42bd60c505191594bfd79526594ea3537724ca082df84c",
+      "bytes": 1209,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-10-keep-data-results-readable-after-organization.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-10-keep-data-results-readable-after-organization.md",
+      "status": "Implemented",
+      "sha256": "11ecefc35a4ecb0b84205b50690f297f225081ca407bf53f3ab6f2a64bd5e1aa",
+      "bytes": 1353,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-10-library-reference-and-import-boundaries.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-10-library-reference-and-import-boundaries.md",
+      "status": "Implemented",
+      "sha256": "4ed144a423e17773935acd4dc4189f1a51d84560f70a9863e3586995fef05c03",
+      "bytes": 2143,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-10-pin-import-hash-before-publication.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-10-pin-import-hash-before-publication.md",
+      "status": "Implemented",
+      "sha256": "0202e3a32743db1548ed30a0b7d9c73f6cebfd56bde4737974dfaa1fbd127c0b",
+      "bytes": 1094,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-10-siril-session-bus-lifecycle.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-10-siril-session-bus-lifecycle.md",
+      "status": "Implemented",
+      "sha256": "32b0ff72c4a36e3e08fd6db8f759a1b7cc4a7841adc712de663ee8868d170fc2",
+      "bytes": 1865,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-10-unify-node-localization.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-10-unify-node-localization.md",
+      "status": "Implemented",
+      "sha256": "b46f4762fbbfff0e69942339992f19f54bfcc4c63284d727d35454577514eaed",
+      "bytes": 2202,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-align-dataset-contracts.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-align-dataset-contracts.md",
+      "status": "Implemented",
+      "sha256": "0357785486d4f3c5790bfcf32c7d202e0cc4760716ac0c38692183bde0e93a0f",
+      "bytes": 1005,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-align-library-view-and-trash-scope.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-align-library-view-and-trash-scope.md",
+      "status": "Implemented",
+      "sha256": "8480454f437a3de72d67aa41ce64eea2fd014d04a22878a13242be6b46add44f",
+      "bytes": 864,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-current-asset-media-links.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-current-asset-media-links.md",
+      "status": "Implemented",
+      "sha256": "d9d942262ec29e228cb305e11cf9fba22b447d80074e54c940bbeb51c4d1450a",
+      "bytes": 1262,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-normalize-windows-managed-path.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-normalize-windows-managed-path.md",
+      "status": "Implemented",
+      "sha256": "d25f3b1b980dc8752d74e2d15b8a9893740a79d9a7df57af90c961021b34eb8e",
+      "bytes": 765,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-preserve-startup-progress-in-branded-page.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-preserve-startup-progress-in-branded-page.md",
+      "status": "Implemented",
+      "sha256": "746564d135940bb20af80507286c0ae0e1129e495bded0c7e7451455bb22dfc0",
+      "bytes": 662,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-preview-display-controls.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-preview-display-controls.md",
+      "status": "Implemented",
+      "sha256": "44f1238439d63b4e653c1283096989bcb06a8cd5cc5b136d0f82845cfff59782",
+      "bytes": 1137,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-project-dataset-capture-columns.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-project-dataset-capture-columns.md",
+      "status": "Implemented",
+      "sha256": "e496825158edf551aa9d73836a639a326cd9ba9c59b70de33491d8c0816f27fc",
+      "bytes": 731,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/bug-fix/2026-11-11-siril-long-image-input-paths.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/bug-fix/2026-11-11-siril-long-image-input-paths.md",
+      "status": "Implemented",
+      "sha256": "e30fa6560e439d8f68a9f399733423fa192c1ce7d3ce06cbc549260183b5512c",
+      "bytes": 1221,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-22-first-native-astronomy-sidebar.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-22-first-native-astronomy-sidebar.md",
+      "status": "Implemented",
+      "sha256": "62eb49fe6cbc7811a82fc02b6a45355c3b3b8bb4360558f7c438e7e82628cec8",
+      "bytes": 783,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-23-library-search-and-import-recovery.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-23-library-search-and-import-recovery.md",
+      "status": "Implemented",
+      "sha256": "14ff0ad64f58e2fa138a7c81cc15e15faa1c3999926cbaf97701e028af007b3b",
+      "bytes": 714,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-24-browse-and-edit-image-groups.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-24-browse-and-edit-image-groups.md",
+      "status": "Implemented",
+      "sha256": "75178bc7a4276c0f16a9ac6388c119f235105baf652175c1c6c5dcc114979208",
+      "bytes": 520,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-24-grouped-library-trash.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-24-grouped-library-trash.md",
+      "status": "Implemented",
+      "sha256": "8e52e37ac569000fac8d66ac6eab0d4cf56d065c44a3f3058c5c5c991e2f622a",
+      "bytes": 529,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-24-lightweight-group-browsing.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-24-lightweight-group-browsing.md",
+      "status": "Implemented",
+      "sha256": "8483f7e4fcc61b847b3f0f494c2395fd02b6a2a7ca5d60ec9fa1e2d58014cf62",
+      "bytes": 511,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-24-single-photo-mcp.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-24-single-photo-mcp.md",
+      "status": "Implemented",
+      "sha256": "521ae7f8bbba43b9ec1693bbea5daf71f0256527df829dbeb56c7c59acc065c1",
+      "bytes": 614,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-25-lazy-recipe-display-preview.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-25-lazy-recipe-display-preview.md",
+      "status": "Implemented",
+      "sha256": "de95f9b8576461325ae84c6e3dde4e0f6de1a02c2460f67ac46c070618443918",
+      "bytes": 701,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-25-native-canvas-library-sidebar.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-25-native-canvas-library-sidebar.md",
+      "status": "Implemented",
+      "sha256": "b744347f7cff123abd3afc20eb99493e343c4cea69368af45802399d996ad45e",
+      "bytes": 517,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-25-owned-equipment-setups-and-presets.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-25-owned-equipment-setups-and-presets.md",
+      "status": "Implemented",
+      "sha256": "9287605e144865a2153d67a55dffb5956cbe3606e44951b0faa18dfd647ead37",
+      "bytes": 580,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-25-shared-library-client-cli-mcp.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-25-shared-library-client-cli-mcp.md",
+      "status": "Implemented",
+      "sha256": "c0d72844ef1716aa1a0aa7b769b81c22f632ee2a939a9cee464afde29e2dff37",
+      "bytes": 647,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-25-versioned-calibration-bindings.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-25-versioned-calibration-bindings.md",
+      "status": "Implemented",
+      "sha256": "4b0347a2e7d2567cfc50224c1b28485644ea4a7b2f927ae8665ac6ffc8873cd4",
+      "bytes": 555,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-27-saved-workspace-configuration.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-27-saved-workspace-configuration.md",
+      "status": "Implemented",
+      "sha256": "a3c7f7670ad61d79cd6739fa4998b6858e0c12ec3f9adcd53d6a77e5a6ed2389",
+      "bytes": 674,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-27-verified-workbench-endpoints.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-27-verified-workbench-endpoints.md",
+      "status": "Implemented",
+      "sha256": "955108bfa4b1360c2f2d2bad25a0c0836fef3b6c8c3b89f329c83cb82422dce1",
+      "bytes": 871,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-28-m2-asset-management.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-28-m2-asset-management.md",
+      "status": "Implemented",
+      "sha256": "65684803f4cf15351243c738ff1e7183be8675f440078ba97b9f4d9151def8cd",
+      "bytes": 812,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-28-native-workbench-directory-selection.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-28-native-workbench-directory-selection.md",
+      "status": "Implemented",
+      "sha256": "7d6b063dad94a021eba5f32a01a688de9b04254cd57030316b679891b01172bc",
+      "bytes": 571,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-28-web-restart-receipt.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-28-web-restart-receipt.md",
+      "status": "Implemented",
+      "sha256": "2630c6cb3f52d4c128b9aa651fd3566ece82102fffffa8db4a907744f499868c",
+      "bytes": 973,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-29-first-siril-native-operation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-29-first-siril-native-operation.md",
+      "status": "Implemented",
+      "sha256": "d154cf93f44b4039401f63f27aff1e05d5edbbee5c470e5bdd5f785a215dd9cf",
+      "bytes": 1262,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-29-native-library-drag-and-layout.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-29-native-library-drag-and-layout.md",
+      "status": "Implemented",
+      "sha256": "6b7044b2e895603ee6d8eb72d6f65635f7b3162a960a320c587927b0bac235f6",
+      "bytes": 836,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-29-on-demand-original-media-viewer.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-29-on-demand-original-media-viewer.md",
+      "status": "Implemented",
+      "sha256": "2a41979f0c81d3f369e3ea1060a187a62302728519cf0d7b26e465c3020ccfaf",
+      "bytes": 949,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-30-bundle-and-frontend-hot-reload.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-30-bundle-and-frontend-hot-reload.md",
+      "status": "Implemented",
+      "sha256": "7b631254936736638912b3b03b8fbb9e5973c66a4bf7d070567d337efa811342",
+      "bytes": 880,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-30-confirmed-night-import-and-aggregate-wait.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-30-confirmed-night-import-and-aggregate-wait.md",
+      "status": "Implemented",
+      "sha256": "19b83a6a52a579345cfaf57481e23cb9e9fe62ebe24f3c1991047c6170bf5676",
+      "bytes": 822,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-30-explicit-data-result-save-and-export.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-30-explicit-data-result-save-and-export.md",
+      "status": "Implemented",
+      "sha256": "703140122326d7693c6ae1f3a294d65e788fc04c02153c39e68293cd24887e23",
+      "bytes": 1312,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-30-official-bundle-version-selection.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-30-official-bundle-version-selection.md",
+      "status": "Implemented",
+      "sha256": "22c7d1c565551da57cfcb129d097f28d2389459a846d7fe825da4dd66f9ef4b3",
+      "bytes": 824,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-30-workspace-locale.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-30-workspace-locale.md",
+      "status": "Implemented",
+      "sha256": "4e131b42042a01f37a1f75f73e94188cc2d3d26a1299ebfa14f7138dcf46ca4f",
+      "bytes": 821,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-31-native-automatic-result-preview.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-31-native-automatic-result-preview.md",
+      "status": "Implemented",
+      "sha256": "851866adb17b1861006059d3763faa821569de82a5f8d4b282fa043c20618ac7",
+      "bytes": 825,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-31-siril-node-names-and-categories.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-31-siril-node-names-and-categories.md",
+      "status": "Implemented",
+      "sha256": "3c116df9aae28fd48729450f0def97cae82ee1e5e174920ea226e51bcdee97a3",
+      "bytes": 748,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-10-31-workspace-development-bundle-binding.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-10-31-workspace-development-bundle-binding.md",
+      "status": "Implemented",
+      "sha256": "23563c1a1c8fda92ceb4c278f1ca1e3337e451f3abd715f24f2099ade9e8c03a",
+      "bytes": 693,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-01-free-text-filter-channel.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-01-free-text-filter-channel.md",
+      "status": "Implemented",
+      "sha256": "d1f5a0e920cf24b47ccfaad1bab58ca3ffa5fde8e621edec842699e67136e4e3",
+      "bytes": 721,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-02-explicit-image-library-mcp-workflows.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-02-explicit-image-library-mcp-workflows.md",
+      "status": "Implemented",
+      "sha256": "c3e6272d3d4c36e88339e45a94ca5e41ea3884771cdbdff7c7335d745a48fa6e",
+      "bytes": 939,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-02-fixed-group-thumbnail-batches.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-02-fixed-group-thumbnail-batches.md",
+      "status": "Implemented",
+      "sha256": "917f583b7208ddef5414f09e06bb6f84891effd48d64b6e6b5d8c79c828bc1df",
+      "bytes": 867,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-02-isolated-fastmcp-development-reload.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-02-isolated-fastmcp-development-reload.md",
+      "status": "Implemented",
+      "sha256": "7ff6822a906b1980d9e75a10d0bb3a227e1201ce165c8bed39fffadfdb911471",
+      "bytes": 806,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-02-mount-equipment-snapshots.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-02-mount-equipment-snapshots.md",
+      "status": "Implemented",
+      "sha256": "a2ad31fff7c6391aaae83a22d1df6c35d019bc3fea86987999157e369e14b31a",
+      "bytes": 723,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-02-read-only-calibration-import-preflight.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-02-read-only-calibration-import-preflight.md",
+      "status": "Implemented",
+      "sha256": "6658a24619cf1a630f64298dbb91a77bc7760a5989067167d8a6467c62199422",
+      "bytes": 902,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-02-typed-equipment-management-tools.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-02-typed-equipment-management-tools.md",
+      "status": "Implemented",
+      "sha256": "2f6407c16a74337d2eee06b76e0ffcbca5c177a6127880a8a9fc6c4d46a3a185",
+      "bytes": 830,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-02-whole-dataset-exposure-summary.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-02-whole-dataset-exposure-summary.md",
+      "status": "Implemented",
+      "sha256": "0ca994a1e32555d5ab2cf2e32333cb1d2b6a1886cb8b1b9a2205d00c74d45755",
+      "bytes": 869,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-06-bilingual-product-content.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-06-bilingual-product-content.md",
+      "status": "Implemented",
+      "sha256": "47618f4f094ecd58304e60562f4e9983e23799891195306f749071baf4ef525f",
+      "bytes": 2574,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-07-camera-owned-import-defaults.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-07-camera-owned-import-defaults.md",
+      "status": "Implemented",
+      "sha256": "70e853e1de7a396325c30b85122ca40fb27078ce783c4c047b8614641cedf37f",
+      "bytes": 2535,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-07-develop-bundles-from-checkouts.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-07-develop-bundles-from-checkouts.md",
+      "status": "Implemented",
+      "sha256": "44a75221ba965235a5ffff81775363d1e6f1fbe42d110ea88e364822faf60530",
+      "bytes": 894,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-07-use-checked-results-in-bundle-cards.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-07-use-checked-results-in-bundle-cards.md",
+      "status": "Implemented",
+      "sha256": "a29c8f2039edb56ea53b736c65e52001fabd9a551d5f75a8a6b7fd1b82eb04d0",
+      "bytes": 1105,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-08-brand-local-workbench-menu.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-08-brand-local-workbench-menu.md",
+      "status": "Implemented",
+      "sha256": "4a10a1445be394a9cd136a1564f1113171f32dd40f237ffce9990cdb0ed40afb",
+      "bytes": 858,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-09-start-workbench-browser.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-09-start-workbench-browser.md",
+      "status": "Implemented",
+      "sha256": "1ea3431a8107f438f6f9fb2333103a2a5e53fda487f474d8d6328a2ee031995a",
+      "bytes": 821,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-10-readable-library-and-calibration-state.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-10-readable-library-and-calibration-state.md",
+      "status": "Implemented",
+      "sha256": "4570d8ab1acb5a5000d5cda0c1f5d7cb623dd87b9dde0547d6e0e684debaf240",
+      "bytes": 2064,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-11-compact-native-node-controls.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-11-compact-native-node-controls.md",
+      "status": "Implemented",
+      "sha256": "0ce830be4e363472201f61f6dc76e2fcc78d190984c7cdf0b6db99890da26440",
+      "bytes": 2252,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-11-confirmed-batch-ingest-and-calibration.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-11-confirmed-batch-ingest-and-calibration.md",
+      "status": "Implemented",
+      "sha256": "9ea1c1b7091cecb4b6f0ee27fe653f11053f695edd62b1700e11ee5eb369362b",
+      "bytes": 1271,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/feature/2026-11-11-local-wheel-mcp-workbench-start.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/feature/2026-11-11-local-wheel-mcp-workbench-start.md",
+      "status": "Implemented",
+      "sha256": "a9f739601df070d6ad9a0b218c75d576a67c0996c85635b66a3a5e75105208a6",
+      "bytes": 1062,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-22-reuse-and-license-boundary.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-22-reuse-and-license-boundary.md",
+      "status": "Implemented",
+      "sha256": "c7c1c73592485e9c712bdc3459a88ccad0f03a9f7ddf230ec1f5c20e2e52959d",
+      "bytes": 852,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-22-staged-library-delivery.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-22-staged-library-delivery.md",
+      "status": "Implemented",
+      "sha256": "b8d383dea5ddf850f8f95a42fbf279a3b08078a1e00b6c9ae6c426d801482a2c",
+      "bytes": 1020,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-22-wsl-first-development-path.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-22-wsl-first-development-path.md",
+      "status": "Implemented",
+      "sha256": "fee1bfda29139d4e5ad23e328f02dff11d16c8d74c0a07ea76a50627e462b2fa",
+      "bytes": 979,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-23-windows-first-workbench.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-23-windows-first-workbench.md",
+      "status": "Implemented",
+      "sha256": "76eb32ad457b0cf37e972a06632c68f1b002e260bfb9ff9a1ab7519b5e9bfb1e",
+      "bytes": 1314,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-26-finish-project-rename.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-26-finish-project-rename.md",
+      "status": "Implemented",
+      "sha256": "596ed284b343d22f377cbdcec9795ec325bbc82f1687f3b41c6091ba4ac2345a",
+      "bytes": 575,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-27-executable-batches-shared-client.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-27-executable-batches-shared-client.md",
+      "status": "Implemented",
+      "sha256": "c1022a7ee866bdba309c618d26f61a951df796c4807d65fa0ae8a36f28fe140c",
+      "bytes": 922,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-27-windows-first-platform-acceptance.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-27-windows-first-platform-acceptance.md",
+      "status": "Implemented",
+      "sha256": "62e8a2c9b29a8aab3932729ae038216113a6f06129d940d5e0decec7474bda6c",
+      "bytes": 1178,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-29-development-release-channel.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-29-development-release-channel.md",
+      "status": "Implemented",
+      "sha256": "e1172ac8fdb33db6414a7fbf1f6fcfb4981288ca43ee213c3d8a0f31c0d54969",
+      "bytes": 789,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-29-minimal-task-documentation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-29-minimal-task-documentation.md",
+      "status": "Implemented",
+      "sha256": "a5e748b7ca5af6677f44c964c64efe44fc5c8049ef2e05ff86423110bbd3c5b6",
+      "bytes": 1051,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-30-delete-feature-runtime-without-copy.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-30-delete-feature-runtime-without-copy.md",
+      "status": "Implemented",
+      "sha256": "d0ddce67a45517fb49b4a1ebd84a9ba2de8ff87ad93c73b37c3f297885fea4f2",
+      "bytes": 712,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-30-unified-feature-integration-handoff.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-30-unified-feature-integration-handoff.md",
+      "status": "Implemented",
+      "sha256": "36b28461b23596b49ad8c62abce30e4bbedd7075ef5684e0b53aba7bfbe77ac4",
+      "bytes": 721,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-10-30-windows-bootstrap-workspace-preparation.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-10-30-windows-bootstrap-workspace-preparation.md",
+      "status": "Implemented",
+      "sha256": "7c207ebc8709efedf9b74a782ab06ca46fb65fe9035697a4b4edb94e3472a4e8",
+      "bytes": 1018,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-01-three-step-feature-handoff.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-01-three-step-feature-handoff.md",
+      "status": "Implemented",
+      "sha256": "b5024047d3fb96ab5c5548db8d7f424ac0a4ed1efabf274826c9a93fd82a40e7",
+      "bytes": 968,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-02-bootstrap-cache-permission-probe.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-02-bootstrap-cache-permission-probe.md",
+      "status": "Implemented",
+      "sha256": "49d700ac79780bcf415eaee61b0f57ecb28a3ea3f32bd20aac658fa9eeb666be",
+      "bytes": 906,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-02-reuse-verified-frontend-builds.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-02-reuse-verified-frontend-builds.md",
+      "status": "Implemented",
+      "sha256": "272693f6f4d106f24a0fc9706021c136a35c7887678cdd3795789064e8fc4e55",
+      "bytes": 887,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-06-clean-local-dev-artifacts.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-06-clean-local-dev-artifacts.md",
+      "status": "Implemented",
+      "sha256": "fad1285c5ef64b9d80d3f5e62a50dbca876fe0a01f095e1434eea21b7330360d",
+      "bytes": 1918,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-06-docs-rebuild.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-06-docs-rebuild.md",
+      "status": "Implemented",
+      "sha256": "133d586c87780b1f729111af8dd475b616c1239acb9b17484604a97d21b47580",
+      "bytes": 2061,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-06-local-dev-integration.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-06-local-dev-integration.md",
+      "status": "Implemented",
+      "sha256": "75dab2910e11eee3a11ba60347761ad40f6f6d5328f29ebf83e8a5198161de76",
+      "bytes": 783,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-06-pin-dev-python-and-verify-runtime.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-06-pin-dev-python-and-verify-runtime.md",
+      "status": "Implemented",
+      "sha256": "2fa643659c1d939536df46147e8f0d723b6182af99a8f0c3a880cdc9cadd533c",
+      "bytes": 4907,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-06-pr-workflow.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-06-pr-workflow.md",
+      "status": "Implemented",
+      "sha256": "8d2a2b7c3430385c0da5a28bf77bd9d983455184ea63b30aef17b4cb903aa768",
+      "bytes": 1657,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-07-user-level-dev-home.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-07-user-level-dev-home.md",
+      "status": "Implemented",
+      "sha256": "a6126ca7f9515a519816fb78818e34c52f15bea75778a3d347292e06708360a7",
+      "bytes": 6167,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-08-close-bundle-development-and-node-ui.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-08-close-bundle-development-and-node-ui.md",
+      "status": "Implemented",
+      "sha256": "a10a0ef5cabe47083b3b1cce7e7222ad991b830890fea5650404fb101e80ad65",
+      "bytes": 2183,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-10-adapt-dsh-skills.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-10-adapt-dsh-skills.md",
+      "status": "Implemented",
+      "sha256": "586ae02733022733573162b64b8223e29895e58a60b9142403cd1b6cece3cf91",
+      "bytes": 1400,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-10-library-flow-delivery-checkpoint.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-10-library-flow-delivery-checkpoint.md",
+      "status": "Implemented",
+      "sha256": "f19b9f0ba6a1caea854ed759b119128c09bbed077b3a51bf1acc7ea3696a6643",
+      "bytes": 3793,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-11-backend-development-skill.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-11-backend-development-skill.md",
+      "status": "Implemented",
+      "sha256": "3e8929d1b9bb479cb7f9026fa44a26ae99443fced0cf6b4df8a46f28148dc8c7",
+      "bytes": 1720,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-11-frontend-reuse-skill.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-11-frontend-reuse-skill.md",
+      "status": "Implemented",
+      "sha256": "ad6d2068a08be04935ac403d9454f64d433d80176ffc9199a00edec41219b7b3",
+      "bytes": 1061,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/process/2026-11-11-run-ci-for-main-releases.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/process/2026-11-11-run-ci-for-main-releases.md",
+      "status": "Implemented",
+      "sha256": "3c39d6892bc6835cdf130f5fd750392cd5c99b8a91bc1b283cbfa1681e86831b",
+      "bytes": 647,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-10-24-group-thumbnail-shared-stretch.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-10-24-group-thumbnail-shared-stretch.md",
+      "status": "Implemented",
+      "sha256": "4e207658481991554b84fa296ee6dbb71f2cbad2235d093384732725a231c320",
+      "bytes": 655,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-10-25-left-navigation-equipment-entry.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-10-25-left-navigation-equipment-entry.md",
+      "status": "Implemented",
+      "sha256": "a507c6c1dd158bfb8832e4a4c0508f646c3e4c65fedb949dd26e69f05a074d57",
+      "bytes": 577,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-10-25-unified-runtime-configuration.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-10-25-unified-runtime-configuration.md",
+      "status": "Implemented",
+      "sha256": "0778270f3e7e8275c0e2f78fac266a6cb9bb9f754e105f073f8aaaf7399080f1",
+      "bytes": 514,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-10-28-native-configuration-sidebar.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-10-28-native-configuration-sidebar.md",
+      "status": "Implemented",
+      "sha256": "2fa637715ff3e5a6b8095bf95584b8211ec09c3f4db2594457ab6ff1088be377",
+      "bytes": 898,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-10-29-streamlined-native-menu-settings.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-10-29-streamlined-native-menu-settings.md",
+      "status": "Implemented",
+      "sha256": "66f5be18e36e78e57885f9d1625ad67c389c2efb280cd2f6b840af725725e86c",
+      "bytes": 712,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-10-30-direct-local-canvas-edit.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-10-30-direct-local-canvas-edit.md",
+      "status": "Implemented",
+      "sha256": "55612258a4a2df8e8bf52aa57ce9ebf5e595103bc956a1d06d9b508f1cbb34e2",
+      "bytes": 1016,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-01-simplify-equipment-fields-and-setups.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-01-simplify-equipment-fields-and-setups.md",
+      "status": "Implemented",
+      "sha256": "eca953a198809ecac1132069a31d9de8751300aee815b8e0cc442ed076d6f09c",
+      "bytes": 846,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-02-inline-library-calibration.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-02-inline-library-calibration.md",
+      "status": "Implemented",
+      "sha256": "e43e6d271f3f3e18901bdecaa73a66fde70cee96c711ccf6cbb179eb87ce23ab",
+      "bytes": 742,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-02-lightweight-import-and-lazy-display.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-02-lightweight-import-and-lazy-display.md",
+      "status": "Implemented",
+      "sha256": "827904f4cf00dbfb33c0f73a7d463e2697b1cec07ece8339adeade2c5ee5779b",
+      "bytes": 906,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-02-remove-independent-capture-presets.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-02-remove-independent-capture-presets.md",
+      "status": "Implemented",
+      "sha256": "06bccb284f8ab73a49f173fd6e08f6aad988cfee6bd133427dea3817594825c8",
+      "bytes": 938,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-07-deduplicate-workbench-panels.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-07-deduplicate-workbench-panels.md",
+      "status": "Implemented",
+      "sha256": "9b64369c9d01d10f273e18691dfd38d5905f4f6daa719182c31b186fe2574a6d",
+      "bytes": 1567,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-07-single-checkout-dev-environment.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-07-single-checkout-dev-environment.md",
+      "status": "Implemented",
+      "sha256": "0893a68c343998b68af9b71d7be57ed4f7880bfcf20a4b097a40cf6db44f53e5",
+      "bytes": 1556,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-08-local-workbench-brand-and-entrypoints.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-08-local-workbench-brand-and-entrypoints.md",
+      "status": "Implemented",
+      "sha256": "04bc5a3e2f91cf6137ec81ff68d078d72ee8280eefb3a25b7ac3984dcfcee201",
+      "bytes": 894,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-10-current-library-state.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-10-current-library-state.md",
+      "status": "Implemented",
+      "sha256": "4affa6204987f3038ef887ea3e0bada88a6c01133a3c6e0ef8875a1728478972",
+      "bytes": 2218,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-10-subframe-datasets.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-10-subframe-datasets.md",
+      "status": "Implemented",
+      "sha256": "7f11486d292d6ba0f9cc452fcf95491fab55be442bbb247a92d58d70a4748d83",
+      "bytes": 923,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-11-in-process-business-cli.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-11-in-process-business-cli.md",
+      "status": "Implemented",
+      "sha256": "22bd16c48c267a8c3a96d71a863292b69f8707de58e3a9b1b63adb2d3a79fcac",
+      "bytes": 958,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/simplification/2026-11-11-open-dev-workbench-with-pnpm-web.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-11-open-dev-workbench-with-pnpm-web.md",
+      "status": "Implemented",
+      "sha256": "7fd7212df8e65bdce3affbfcbdb2781e93721a49d406ca07ea740bbd71727538",
+      "bytes": 734,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-25-five-branch-runtime-acceptance.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-25-five-branch-runtime-acceptance.md",
+      "status": "Implemented",
+      "sha256": "c5a663de386457c41eaac5bbc6df0fd39e53eb762506222f7156e6b3286f5c9b",
+      "bytes": 595,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-25-frozen-preset-import-api-regression.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-25-frozen-preset-import-api-regression.md",
+      "status": "Implemented",
+      "sha256": "b85fc9d0a122d58f395689feecb9be3639008a05994508eab6379f6d066ecf43",
+      "bytes": 642,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-25-import-phase-profiling.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-25-import-phase-profiling.md",
+      "status": "Implemented",
+      "sha256": "7f0d31b7668e73d8f655d83d563e4720cce9a5876ca0d25d4aa51fb83ca6e073",
+      "bytes": 541,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-25-integrated-preview-protocol-export.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-25-integrated-preview-protocol-export.md",
+      "status": "Implemented",
+      "sha256": "be7448d5b4f1aaeb39ac9d9e09443ddc6e614576c8051e31ea4851e5a9bef642",
+      "bytes": 556,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-27-isolated-m1-lifecycle-review.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-27-isolated-m1-lifecycle-review.md",
+      "status": "Implemented",
+      "sha256": "74fb44eb51e942c44581e67fdd46911d76a202fa3fc522b937d499ba3d435e07",
+      "bytes": 731,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-29-m2-ui-acceptance-evidence.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-29-m2-ui-acceptance-evidence.md",
+      "status": "Implemented",
+      "sha256": "a436e66ffec4ec583be758a706e257c9ad7c2779d5fff1fb02cbdecaa9993bc0",
+      "bytes": 736,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-29-siril-bundle-packaging-verification.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-29-siril-bundle-packaging-verification.md",
+      "status": "Implemented",
+      "sha256": "e275513ad295558c351c19b1f0239f9da9c455b9d4b1d73c2ff8ca9a7bfb0879",
+      "bytes": 735,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-29-three-worktree-integration-evidence.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-29-three-worktree-integration-evidence.md",
+      "status": "Implemented",
+      "sha256": "5cb0e44b7aec3758c0790f73fb3b9ce27f0d1052332b4f0c39590bae50b70c62",
+      "bytes": 768,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-30-data-science-execution-integration.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-30-data-science-execution-integration.md",
+      "status": "Implemented",
+      "sha256": "b6d1a0e84aa22b6914ba9d2ae672a6b25d69f6d3ff883ac6172213e0ccafa753",
+      "bytes": 751,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-30-native-extension-reload-regression.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-30-native-extension-reload-regression.md",
+      "status": "Implemented",
+      "sha256": "1aa19216cce6f92ad106eba16eae11fc15ba21f3fd6bd1140fdd85f4bb84ca03",
+      "bytes": 526,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-10-31-audit-pinned-modernization-sources.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-10-31-audit-pinned-modernization-sources.md",
+      "status": "Implemented",
+      "sha256": "dd1d6c163743264ac1ec7d13d4012a6cb3e0dc25e3222a76b068dcbc690cf3ba",
+      "bytes": 949,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-11-01-playwright-browser-entry-migration.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-11-01-playwright-browser-entry-migration.md",
+      "status": "Implemented",
+      "sha256": "a41c6a76d1048ea8175c7afaf392ed8ce2d0e80ed1c4007624b7af9b38036d7a",
+      "bytes": 931,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-11-01-synthetic-bundle-and-command-contracts.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-11-01-synthetic-bundle-and-command-contracts.md",
+      "status": "Implemented",
+      "sha256": "27f8da50be64245974ab759af71b6147a7fa105178c75d57a9ba27223de4cb97",
+      "bytes": 898,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-11-01-verify-filter-channel-and-modernization.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-11-01-verify-filter-channel-and-modernization.md",
+      "status": "Implemented",
+      "sha256": "05262730d8d68b1b4c464a8cb21c2869b115dfc958fc973e7dc6071357167a7d",
+      "bytes": 915,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-11-02-mcp-library-integration-verification.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-11-02-mcp-library-integration-verification.md",
+      "status": "Implemented",
+      "sha256": "9465531409aeca16947d1c2e052549c5cb24910539dfbed8e656bc8f5a53f7d4",
+      "bytes": 830,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-11-02-verify-real-mcp-reload-and-reconnect.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-11-02-verify-real-mcp-reload-and-reconnect.md",
+      "status": "Implemented",
+      "sha256": "3f1cfd6c7ba1facb73484cfe70d3e774517d03de35e56c044de793c3b8d5ab7f",
+      "bytes": 889,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-11-07-verify-fastmcp-equipment-and-master-import.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-11-07-verify-fastmcp-equipment-and-master-import.md",
+      "status": "Implemented",
+      "sha256": "0c18fbd6d7fe11f3f60abf31970f6db2426efab83f4ee491ad4848223b18e7bc",
+      "bytes": 1615,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/implemented/testing/2026-11-12-shrink-large-test-fixtures.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/implemented/testing/2026-11-12-shrink-large-test-fixtures.md",
+      "status": "Implemented",
+      "sha256": "1bf11c545b857ccd60e56cd904850c1708f4b6e903859bd659507f2a617b1ee3",
+      "bytes": 1986,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/README.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/other/README.md",
+      "status": "",
+      "sha256": "7dcff6ed891ab7c3336f94f7327389497765f7a7d457f48839328e5b23e59136",
+      "bytes": 2164,
+      "move": "mv"
+    },
+    {
+      "original_path": ".agents/notes/requirements.md",
+      "archived_path": ".agents/notes/archived/legacy-2026-11-12/other/requirements.md",
+      "status": "",
+      "sha256": "245928ccd541ef4cc14456e2a42565450d2bdc858c7913d9f8e84e07fd3c6a5d",
+      "bytes": 5511,
+      "move": "mv"
+    }
+  ]
+}

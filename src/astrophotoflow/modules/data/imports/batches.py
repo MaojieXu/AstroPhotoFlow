@@ -5,9 +5,10 @@ import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from uuid import UUID
+from uuid import UUID, uuid5
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from astrophotoflow.contracts.image_imports import ExplicitImportBatch, ExplicitImportRequest
 from astrophotoflow.contracts.import_batches import BatchOut, ImportBatchProjectRetry, ImportBatchSubmit, ImportBatchWait
 from astrophotoflow.contracts.imports import ImportCreate
 from astrophotoflow.contracts.projects import ProjectDatasetReferenceCreate
@@ -19,6 +20,7 @@ from astrophotoflow.modules.data.datasets.models import Dataset, DatasetMember
 from astrophotoflow.modules.data.imports.models import AssetTask, AssetTaskItem
 from astrophotoflow.modules.data.projects.models import Project, ProjectDatasetReference
 from ..projects.references import add_project_dataset_reference
+from .explicit import _publication_request, image_import_receipt, import_selection_token, submit_image_import
 from .inspection import read_manifest, source_stamp
 from .submission import create_import
 
@@ -48,10 +50,25 @@ def _summary(session, request_id):
     groups, errors = ([], [])
     running = False
     for root in batch_roots(tasks):
+        batch = root.report['agent_batch']
+        if root.image_import_plan:
+            receipt = image_import_receipt(session, root, summary_only=True)
+            running |= receipt['state'] == 'running'
+            stages = receipt['stages']
+            groups.append({
+                'name': batch['name'], 'task_id': root.id, 'request_id': root.request_id,
+                'status': receipt['status'], 'dataset_id': stages['publication'].get('dataset_id'),
+                'items_total': receipt['items_total'], 'registration': stages['registration'],
+                'originals': stages['originals'], 'metadata': stages['metadata'], 'preview': stages['previews'],
+                'publication': stages['publication'], 'failures': receipt['failures'], 'project_link': batch['project_link'],
+            })
+            errors.extend({'task_id': root.id, **failure} for failure in receipt['failures'])
+            if receipt['error']:
+                errors.append({'task_id': root.id, 'error': receipt['error']})
+            continue
         family, items = group_items(session, tasks, root)
         pending = any((task.status in ACTIVE for task in family))
         running |= pending
-        batch = root.report['agent_batch']
         running |= batch['project_link']['state'] == 'pending' and all((task.status not in {'interrupted', 'failed', 'cancelled'} for task in family))
         stages = {key: {state: sum((getattr(item, key + '_status') == state for item in items)) for state in sorted({getattr(item, key + '_status') for item in items})} for key in ('content', 'metadata', 'preview')}
         groups.append({'name': batch['name'], 'task_id': root.id, 'tasks': [{'task_id': task.id, 'status': task.status} for task in family], 'dataset_id': root.dataset_id or root.target_dataset_id, 'items_total': len(items), 'registration_completed': all((task.enumeration_completed for task in family)) and all((item.asset_id or item.status in {'failed', 'skipped', 'cancelled'} for item in items)), **stages, 'project_link': batch['project_link']})
@@ -60,10 +77,13 @@ def _summary(session, request_id):
         errors.extend(({'task_id': item.task_id, 'item_id': item.id, 'status': item.status} for item in items if item.status in {'failed', 'cancelled', 'interrupted'} and (not item.error)))
         if batch['project_link']['state'] in {'failed', 'skipped'}:
             errors.append({'task_id': root.id, 'project_link': batch['project_link']})
-    needs_attention = bool(errors) or any((group['tasks'][-1]['status'] in {'failed', 'cancelled', 'interrupted', 'completed_with_errors'} for group in groups))
+    needs_attention = bool(errors) or any(
+        (group.get('status') if 'status' in group else group['tasks'][-1]['status'])
+        in {'failed', 'cancelled', 'interrupted', 'completed_with_errors'} for group in groups
+    )
     return {'request_id': str(request_id), 'state': 'running' if running else 'needs_attention' if needs_attention else 'completed', 'groups': groups, 'errors': errors[:20], 'errors_total': len(errors), 'next_poll_seconds': 5 if running else None}
 
-def submit_import_batch(session: Session, settings: Settings, body: ImportBatchSubmit) -> BatchAcceptance:
+def submit_import_batch(session: Session, settings: Settings, body: ImportBatchSubmit | ExplicitImportBatch) -> BatchAcceptance:
     scheduled = []
     fingerprint = hashlib.sha256(json.dumps(body.model_dump(mode='json', exclude_unset=True), sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     previous = batch_tasks(session, body.request_id)
@@ -71,8 +91,37 @@ def submit_import_batch(session: Session, settings: Settings, body: ImportBatchS
         if any((task.report['agent_batch']['fingerprint'] != fingerprint for task in previous)):
             raise ApiError(409, 'IMPORT_REQUEST_CONFLICT', 'The request_id was already accepted with different content.', message_key='import_request_identity_conflict')
         return BatchAcceptance(BatchOut.model_validate(_summary(session, body.request_id)), tuple(scheduled))
+    if (session.scalar(select(AssetTask.id).where(AssetTask.request_id == str(body.request_id))) is not None
+            or _publication_request(session, body.request_id) is not None):
+        raise ApiError(409, 'IMPORT_REQUEST_CONFLICT', 'This request_id was used by another import operation.',
+                       message_key='import_request_identity_conflict')
     manifest = read_manifest(settings, body.scan_id)
     entries = {entry['id']: entry for entry in manifest['files']}
+    if isinstance(body, ExplicitImportBatch):
+        if body.review_token != import_selection_token(body):
+            raise ApiError(409, 'IMPORT_REVIEW_CHANGED', 'Preview the final group selection before submitting.',
+                           message_key='import_review_selection_changed')
+        for position, group in enumerate(body.groups):
+            command = ExplicitImportRequest(
+                scan_id=body.scan_id, request_id=uuid5(body.request_id, f'group/{position}'),
+                **group.model_dump(exclude_unset=True),
+            )
+            accepted = submit_image_import(session, settings, command, scan_entries=entries)
+            if not accepted.scheduled:
+                raise ApiError(409, 'IMPORT_REQUEST_CONFLICT', 'A group request ID was already used.',
+                               message_key='import_request_identity_conflict')
+            task_id = accepted.receipt['task_id']
+            task = session.get(AssetTask, task_id)
+            destination = group.destination
+            task.report = {**task.report, 'agent_batch': {
+                'request_id': str(body.request_id), 'fingerprint': fingerprint, 'position': position,
+                'name': destination.name if destination.mode == 'new_dataset' else
+                        str(destination.dataset_id) if destination.mode == 'append_dataset' else None,
+                'project_id': None, 'project_link': {'state': 'not_requested'},
+            }}
+            scheduled.append(task_id)
+        session.flush()
+        return BatchAcceptance(BatchOut.model_validate(_summary(session, body.request_id)), tuple(scheduled))
     groups = {group['id']: group for group in manifest['groups']}
     planned, seen = ([], set())
     if body.project_id is not None:
@@ -163,7 +212,7 @@ def finalize_task_batch(database, task_id):
     with database.read_session() as session:
         task = session.get(AssetTask, task_id)
         batch = (task.report or {}).get('agent_batch') if task else None
-    if batch is None:
+    if batch is None or batch['project_link']['state'] == 'not_requested':
         return
     try:
         finalize_project_links(database, batch['request_id'])

@@ -4,7 +4,7 @@ English | [中文](2026-11-08-local-workbench-brand.md)
 
 ## Ownership and expiry
 
-The maintainer who resumes local workbench verification owns this handoff. Created November 8, 2026, and expires November 22, 2026. The [frontend](../subsystems/frontend.en.md) and [release](../release.en.md) docs own the durable facts, and the [branding and entry points note](../../.agents/notes/implemented/simplification/2026-11-08-local-workbench-brand-and-entrypoints.md) owns the decision.
+The maintainer who resumes local workbench verification owns this handoff. Created November 8, 2026, and expires November 22, 2026. The [frontend](../subsystems/frontend.en.md) and [release](../release.en.md) docs own the durable facts, and the [branding and entry points note](../../.agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-08-local-workbench-brand-and-entrypoints.md) owns the decision.
 
 ## Current state
 

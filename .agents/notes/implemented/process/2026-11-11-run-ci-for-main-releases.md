@@ -1,19 +1,19 @@
-# Agent Note: 将自动 CI 收窄到 main 发布流程
+# Agent Note: 自动 CI 只覆盖 main 发布流程
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-个人开发日常先在本地运行适用检查。每次推送 dev 又启动完整的 GitHub Actions，重复消耗时间和运行额度。
+日常开发在本地运行适用检查；每次推送 `dev` 都启动完整 GitHub Actions 会重复消耗时间和额度。
 
 ## Decision
 
-CI 工作流的 PR 目标分支和推送分支均限定为 main。发布 PR 继续提供分支保护所需的检查状态。
+CI 的 `pull_request` 与 `push` 触发分支都限定为 `main`。发布 PR 继续在 Windows 与 Ubuntu 上运行文档、构建、测试、wheel/sdist 与发行校验；日常 `dev` 依赖本地检查回执。
 
 ## Alternatives considered
 
-保留 dev 的每次推送检查会重复本地验证。完全关闭 CI 会取消发布前在干净环境运行的检查。
+保留 `dev` 全量 CI 会重复本地验证；完全关闭 CI 会失去干净环境中的发布前验证。当前选择只保留发布门禁。
 
 ## Consequences
 
-dev 的验证依赖本地检查回执。发布流程保留 Windows 与 Ubuntu 的构建和打包验证。
+`dev` 的变更在本地合并前必须显式运行适用检查；发布 PR 是跨平台与打包问题的最后防线；不能把“CI 没跑”解释为“检查通过”。

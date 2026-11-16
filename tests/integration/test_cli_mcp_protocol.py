@@ -411,6 +411,23 @@ def test_chat_equipment_registration_and_configuration_v2(service):
     cli_camera = _cli_json(service, 'data_equipment_register_camera', name='CHAT standalone generator probe')
     assert _cli_json(service, 'data_equipment_get', equipment_id=cli_camera['id'])['kind'] == 'camera'
 
+def test_cli_text_json_file_and_explicit_workspace_use_utf8_with_no_banner(service, tmp_path):
+    env = {**service['env'], 'ASTROPHOTOFLOW_CONFIG': str(tmp_path / 'wrong.toml'),
+           'PYTHONUTF8': '0', 'PYTHONIOENCODING': 'cp1252'}
+    specs = tmp_path / 'filter specs.json'
+    specs.write_text('{"channel":"H","bandwidth_nm":7}', encoding='utf-8')
+    result = subprocess.run(
+        [_entrypoint('apf'), 'call-tool', 'data_equipment_register_filter', '--name', '测试滤镜',
+         '--notes', '中文备注：原样保留', '--specs-json', f'@{specs}', '--workspace', str(service['config_path'].parent)],
+        cwd=ROOT, env=env, capture_output=True, text=True, encoding='utf-8', timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    payload = json.loads(result.stdout)
+    assert payload['name'] == '测试滤镜' and payload['notes'] == '中文备注：原样保留'
+    assert payload['specs']['bandwidth_nm'] == 7
+    assert result.stderr.strip() == f"Workspace: {service['config_path'].parent}"
+
+
 def test_equipment_unknown_after_commit_is_queryable_without_replay(service, monkeypatch):
     """Inject a lost MCP result after the real HTTP service committed a device."""
     from fastmcp import Client

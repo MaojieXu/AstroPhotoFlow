@@ -98,8 +98,9 @@ def start_services(config_path: Path, result: WorkbenchResult, control: dict) ->
         waiting = {entry["role"]: entry for entry in launched}
         while waiting:
             for role, entry in list(waiting.items()):
-                if entry["process"].poll() is not None:
-                    raise WorkbenchError(f"{role}启动失败；请查看workspace/logs。")
+                exit_code = entry["process"].poll()
+                if exit_code is not None:
+                    raise WorkbenchError(f"{role}启动失败（退出码 {exit_code}）；请查看workspace/logs。")
                 if entry["ready"]():
                     waiting.pop(role)
             if not waiting:
@@ -137,6 +138,7 @@ def operate_control(action: str, workspace_config: Path | None, operation_id: UU
         elif action == "stop":
             if state.read_state(config_path.parent)["processes"] or control.get("pending_process") is not None:
                 processes.stop_processes(config_path, control=control)
+            result.detail = "Stopped or verified the absence of this workspace's managed processes. Other port occupants are unaffected; use status to inspect them."
         else:
             observed = observations.status(config_path)
             if observed.processes:

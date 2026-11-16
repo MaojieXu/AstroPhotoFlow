@@ -1,7 +1,7 @@
 import { computed, ref, toValue } from 'vue'
 import { uiT } from '../../../core/i18n'
 import { filterChoiceLabel } from './filterLabels'
-import type { TelescopeSpecs } from '../../../generated/api/types.gen'
+import type { SetupAccessory, SetupSoftware, TelescopeSpecs } from '../../../generated/api/types.gen'
 import type { MaybeRefOrGetter } from 'vue'
 import type { Equipment, EquipmentSetup } from '../api/contracts'
 import type {
@@ -19,7 +19,9 @@ export function useSetupEditor(
     name: '',
     notes: '',
     status: 'active' as 'active' | 'archived',
-    components: [] as SetupComponent[]
+    components: [] as SetupComponent[],
+    accessories: [] as SetupAccessory[],
+    software: [] as SetupSoftware[]
   })
   const original = ref('')
   const deviceEditor = ref<
@@ -42,7 +44,9 @@ export function useSetupEditor(
       name: row?.name ?? '',
       notes: row?.notes ?? '',
       status: row?.status ?? 'active',
-      components: (row?.components ?? []).map(({ effective_focal_length_mm: _effective, ...component }) => JSON.parse(JSON.stringify(component)))
+      components: (row?.components ?? []).map(({ effective_focal_length_mm: _effective, ...component }) => JSON.parse(JSON.stringify(component))),
+      accessories: (row?.accessories ?? []).map(item => ({ ...item })),
+      software: (row?.software ?? []).map(item => ({ ...item }))
     }
     original.value = JSON.stringify(setupDraft.value)
   }
@@ -85,23 +89,27 @@ export function useSetupEditor(
     ]
   }
   function singleValue(kind: string) {
-    const candidates = setupDraft.value.components.flatMap((component, index) => componentKind(component) === kind
+    const candidates = setupDraft.value.components.flatMap((component, index) => selectionKind(component) === kind
       ? [component.source === 'registered' ? component.equipment_id : `inline:${index}`] : [])
     return candidates.length === 1 ? candidates[0] : ''
   }
   function singleOptions(kind: string) {
+    const isCamera = kind === 'camera' || kind === 'guide_camera'
+    const otherCamera = isCamera ? singleValue(kind === 'camera' ? 'guide_camera' : 'camera') : undefined
     return [{ value: '', name: uiT('apfUi.do_not_use') },
-      ...setupDraft.value.components.flatMap((component, index) => component.source === 'inline' && componentKind(component) === kind
-        ? [{ value: `inline:${index}`, name: component.equipment.name }] : []), ...equipmentOptions(kind)]
+      ...setupDraft.value.components.flatMap((component, index) => component.source === 'inline' && selectionKind(component) === kind
+        ? [{ value: `inline:${index}`, name: component.equipment.name }] : []),
+      ...equipmentOptions(isCamera ? 'camera' : kind).filter(option => option.value !== otherCamera)]
   }
   function setSingle(kind: string, value: string | number | null | undefined) {
     const selected = value == null ? '' : String(value)
-    const existing = setupDraft.value.components.find((component, index) => componentKind(component) === kind &&
+    const existing = setupDraft.value.components.find((component, index) => selectionKind(component) === kind &&
       (component.source === 'registered' ? component.equipment_id === selected : `inline:${index}` === selected))
     const replacement: SetupComponent | undefined = existing ?? (selected && !selected.startsWith('inline:')
-      ? { source: 'registered', equipment_id: selected, optical_accessory_id: null } : undefined)
-    const first = setupDraft.value.components.findIndex(component => componentKind(component) === kind)
-    const retained = setupDraft.value.components.filter(component => componentKind(component) !== kind)
+      ? { source: 'registered', equipment_id: selected, optical_accessory_id: null,
+          ...(kind === 'guide_camera' ? { camera_role: 'guiding' as const } : {}) } : undefined)
+    const first = setupDraft.value.components.findIndex(component => selectionKind(component) === kind)
+    const retained = setupDraft.value.components.filter(component => selectionKind(component) !== kind)
     if (replacement) retained.splice(first < 0 ? retained.length : Math.min(first, retained.length), 0, replacement)
     setupDraft.value.components = retained
   }
@@ -110,13 +118,16 @@ export function useSetupEditor(
     else setSingle(kind, equipmentId)
   }
   function count(kind: string) {
-    return setupDraft.value.components.filter(component => componentKind(component) === kind).length
+    return setupDraft.value.components.filter(component => selectionKind(component) === kind).length
   }
-  const invalidCounts = computed(() => count('camera') > 1 || count('telescope') > 1 || count('mount') > 1)
+  const invalidCounts = computed(() => ['camera', 'guide_camera', 'telescope', 'mount'].some(kind => count(kind) > 1))
   function applyInline(index: number, equipment: EquipmentDraft) {
-    if (equipment.kind !== 'filter' && setupDraft.value.components.some((component, position) => position !== index && componentKind(component) === equipment.kind)) return false
     const current = setupDraft.value.components[index]
+    const cameraRole = equipment.kind === 'camera' ? current.camera_role : null
+    const kind = cameraRole === 'guiding' ? 'guide_camera' : equipment.kind
+    if (kind !== 'filter' && setupDraft.value.components.some((component, position) => position !== index && selectionKind(component) === kind)) return false
     setupDraft.value.components[index] = {...current, source: 'inline', equipment: JSON.parse(JSON.stringify(equipment)),
+      camera_role: cameraRole,
       optical_accessory_id: equipment.kind === 'telescope' && componentKind(current) === 'telescope' ? current.optical_accessory_id : null}
     return true
   }
@@ -130,6 +141,9 @@ export function useSetupEditor(
       ? component.equipment.kind
       : relatedEquipment.value.find((row) => row.id === component.equipment_id)
           ?.kind
+  }
+  function selectionKind(component: SetupComponent) {
+    return component.camera_role === 'guiding' ? 'guide_camera' : componentKind(component)
   }
   function componentEquipment(component: SetupComponent) {
     return component.source === 'inline' ? component.equipment : relatedEquipment.value.find(row => row.id === component.equipment_id)

@@ -7,7 +7,7 @@
 ## 版本号
 
 - 版本号只从 `pyproject.toml` 的 `project.version` 读取，打包与元数据都使用该字段。
-- 只做 `X.Y.Z-dev.N` 开发版本，`N` 递增；不在文档或脚本中另立版本号。
+- 只做 `X.Y.Z-dev.N` 开发版本，`N` 递增。Python 包元数据使用规范写法 `X.Y.Z.devN`。
 - `main` 只接收来自 `dev` 的发布 PR；主分支合并与 tag 需用户另行授权。
 
 ## 构建

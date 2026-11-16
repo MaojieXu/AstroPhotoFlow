@@ -32,14 +32,14 @@ const setupFilters = computed(() => setup.value?.components.filter(row => compon
 const componentName = (component:EquipmentSetup['components'][number]) =>
   componentDevice(component)?.name ?? (component.source === 'registered' ? component.equipment_id : component.equipment.name)
 const selectedCamera = computed(() => mode.value === 'setup'
-  ? setup.value?.components.map(componentDevice).find(device => device?.kind === 'camera')
+  ? setup.value?.components.filter(row => row.camera_role !== 'guiding').map(componentDevice).find(device => device?.kind === 'camera')
   : equipment.value.find(device => device.id === deviceIds.value.camera))
 const valid = computed(() => mode.value !== 'setup' || !setupId.value || Boolean(setup.value && (setupFilters.value.length <= 1 || filterChoice.value)))
 const application = computed<EquipmentApplication | undefined>(() => {
   if (mode.value === 'setup') {
     if (!setup.value || !valid.value) return undefined
     const fields:EquipmentApplication['fields'] = []
-    for (const kind of equipmentKinds) if (setup.value.components.some(row => componentKind(row) === kind)) fields.push(kind)
+    for (const kind of equipmentKinds) if (setup.value.components.some(row => componentKind(row) === kind && row.camera_role !== 'guiding')) fields.push(kind)
     if (fields.includes('telescope')) fields.push('optical_accessory')
     if (!fields.length) return undefined
     return {choice:{source:'setup',setup_id:setup.value.id,expected_revision:setup.value.revision,

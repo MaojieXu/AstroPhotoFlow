@@ -6,6 +6,8 @@ This page gives everyday operating steps; product rules for the workbench are in
 
 ## Install and open
 
+Set the MCP client command to `uvx` with arguments `--python 3.12.15 --from <absolute path to local wheel> apf mcp --auto-start`. A path containing spaces is still one entry in the client's argument array. The first connection prepares CPU dependencies and starts the workbench in `~/.astrophotoflow`. Use `--workspace <path>` to choose another directory. Ask the agent for `workbench_status` and open the returned URL. The workbench stays running after the MCP client closes. To stop it, run `apf stop --workspace ~/.astrophotoflow` with the same `uvx` prefix.
+
 Use the development wheel you actually obtained in place of the example path:
 
 ```powershell
@@ -21,6 +23,7 @@ Open the actual web address `start` returns; when a port is occupied one is chos
 
 - The canvas is permanent; the sidebar provides node library, asset library, projects, workflows and software packages in order.
 - The sidebar can be collapsed and resized; the asset library toolbar offers import and equipment management, and the settings button in the sidebar opens settings.
+- Use `apf workspace language --workspace <path> --language zh` to choose Chinese, or `en` for English. Pass `--language` at MCP startup or call `workbench_language` in the session. Reload open pages to apply the change.
 
 ## Importing assets
 

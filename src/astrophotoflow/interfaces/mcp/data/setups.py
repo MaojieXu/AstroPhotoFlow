@@ -6,7 +6,7 @@ from pydantic import MISSING, Field
 
 from astrophotoflow.client import AssetClient
 from astrophotoflow.contracts.common import UuidInput
-from astrophotoflow.contracts.setups import EquipmentSetupCreate, EquipmentSetupOut, EquipmentSetupPage, EquipmentSetupPatch
+from astrophotoflow.contracts.setups import EquipmentSetupCreate, EquipmentSetupOut, EquipmentSetupPage, EquipmentSetupPatch, SetupAccessory, SetupSoftware
 from astrophotoflow.interfaces.mcp.composition import tool_namespace
 from astrophotoflow.interfaces.mcp.data.equipment import CREATE, READ_ONLY, UPDATE
 from astrophotoflow.interfaces.mcp.data.equipment_inputs import EquipmentName, SetupChanges, SetupMember, SetupSearch, member_inputs
@@ -22,12 +22,15 @@ def build_server() -> FastMCP:
     def search(query: SetupSearch | None = None, *, client: AssetClient = Depends(service_client)) -> EquipmentSetupPage:
         return client.list_equipment_setups((query or SetupSearch()).to_query())
 
-    @mcp.tool(name="create", annotations=CREATE, description="Create a rig from ordered registered or inline members. Prefer registered devices; inline devices remain local. At most one camera, one telescope and one mount, with multiple filters. Optical accessories belong only to telescopes. A setup is an optional shortcut for selecting equipment, not a source of capture parameters. 创建设备组合 成像组合 赤道仪 rig setup 装配。")
+    @mcp.tool(name="create", annotations=CREATE, description="Create a rig with ordered members: one imaging camera and one guiding camera, one telescope, one mount and multiple filters. Set camera_role=guiding explicitly; omitted camera roles are imaging. Record named accessories and software separately. Only the imaging camera applies to capture metadata. 创建设备组合 成像 导星 配件 软件。")
     @service_errors
     def create(name: EquipmentName, members: list[SetupMember] | MISSING = MISSING, notes: str | None = None,
+               accessories: list[SetupAccessory] | MISSING = MISSING, software: list[SetupSoftware] | MISSING = MISSING,
                *, client: AssetClient = Depends(service_client)) -> EquipmentSetupOut:
-        return client.create_equipment_setup(EquipmentSetupCreate.model_validate({"name": name, "notes": notes,
-                                                                                 "components": member_inputs([] if members is MISSING else members)}))
+        return client.create_equipment_setup(EquipmentSetupCreate.model_validate({
+            "name": name, "notes": notes, "components": member_inputs([] if members is MISSING else members),
+            "accessories": [] if accessories is MISSING else accessories, "software": [] if software is MISSING else software,
+        }))
 
     @mcp.tool(name="get", annotations=READ_ONLY, description="Read an equipment setup's current revision and ordered components. component.id is the member_id used in replacement members and image filter choices, not equipment_id. 读取设备组合 成员ID 登记引用 内嵌设备。")
     @service_errors

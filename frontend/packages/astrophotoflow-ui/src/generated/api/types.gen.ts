@@ -984,6 +984,10 @@ export type CalibrationCheckPage = {
      * Items
      */
     items: Array<CalibrationCheckItem>;
+    /**
+     * Issue Summary
+     */
+    issue_summary?: Array<CalibrationIssueSummary>;
 };
 
 /**
@@ -1073,6 +1077,36 @@ export type CalibrationFixedTarget = {
 };
 
 /**
+ * CalibrationIssueSummary
+ */
+export type CalibrationIssueSummary = {
+    /**
+     * Master Id
+     */
+    master_id: string;
+    /**
+     * Slot
+     */
+    slot: 'bias' | 'dark' | 'flat' | 'dark_flat';
+    /**
+     * Field
+     */
+    field: string;
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Severity
+     */
+    severity: 'conflict' | 'unknown' | 'warning';
+    /**
+     * Affected Files
+     */
+    affected_files: number;
+};
+
+/**
  * CalibrationPatch
  */
 export type CalibrationPatch = {
@@ -1116,6 +1150,95 @@ export type CalibrationPatch = {
     } & CalibrationDisabled) | ({
         mode: 'target';
     } & CalibrationFixedTarget);
+};
+
+/**
+ * CalibrationPlanCandidate
+ */
+export type CalibrationPlanCandidate = {
+    target: CalibrationTarget;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Revision
+     */
+    revision?: number | null;
+    /**
+     * State
+     */
+    state: 'compatible' | 'warning' | 'unknown' | 'conflict';
+    /**
+     * Affected Files
+     */
+    affected_files: number;
+    /**
+     * Requires Unknown Confirmation
+     */
+    requires_unknown_confirmation: boolean;
+    /**
+     * Issue Summary
+     */
+    issue_summary: Array<CalibrationIssueSummary>;
+    /**
+     * Matches
+     */
+    matches: Array<{
+        [key: string]: JsonValue;
+    }>;
+};
+
+/**
+ * CalibrationPlanGroup
+ */
+export type CalibrationPlanGroup = {
+    /**
+     * Dataset Id
+     */
+    dataset_id: string;
+    /**
+     * Revision
+     */
+    revision: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Member Count
+     */
+    member_count: number;
+    /**
+     * Member Token
+     */
+    member_token: string;
+    /**
+     * Slots
+     */
+    slots: Array<CalibrationPlanSlot>;
+};
+
+/**
+ * CalibrationPlanSlot
+ */
+export type CalibrationPlanSlot = {
+    /**
+     * Slot
+     */
+    slot: 'bias' | 'dark' | 'flat' | 'dark_flat';
+    /**
+     * Considered
+     */
+    considered: number;
+    /**
+     * Total
+     */
+    total: number;
+    /**
+     * Candidates
+     */
+    candidates: Array<CalibrationPlanCandidate>;
 };
 
 /**
@@ -1185,7 +1308,7 @@ export type CalibrationSlotDetail = {
     /**
      * Check State
      */
-    check_state?: 'not_checked';
+    check_state?: 'not_checked' | 'compatible' | 'warning' | 'unknown' | 'conflict';
 };
 
 /**
@@ -2227,6 +2350,20 @@ export type DataNodeResult = {
 };
 
 /**
+ * DatasetCalibrationBatch
+ */
+export type DatasetCalibrationBatch = {
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Groups
+     */
+    groups: Array<DatasetCalibrationSelection>;
+};
+
+/**
  * DatasetCalibrationConsumer
  */
 export type DatasetCalibrationConsumer = {
@@ -2304,6 +2441,71 @@ export type DatasetCalibrationOut = {
         flat?: CalibrationSlotDetail;
         dark_flat?: CalibrationSlotDetail;
     };
+    /**
+     * Issue Summary
+     */
+    issue_summary?: Array<CalibrationIssueSummary>;
+};
+
+/**
+ * DatasetCalibrationPlan
+ */
+export type DatasetCalibrationPlan = {
+    /**
+     * Groups
+     */
+    groups: Array<CalibrationPlanGroup>;
+};
+
+/**
+ * DatasetCalibrationPlanRequest
+ */
+export type DatasetCalibrationPlanRequest = {
+    /**
+     * Dataset Ids
+     */
+    dataset_ids: Array<string>;
+    /**
+     * Slots
+     */
+    slots?: Array<'bias' | 'dark' | 'flat' | 'dark_flat'>;
+    /**
+     * Candidate Limit
+     */
+    candidate_limit?: number;
+    /**
+     * Search Text
+     */
+    search_text?: string | null;
+};
+
+/**
+ * DatasetCalibrationSelection
+ */
+export type DatasetCalibrationSelection = {
+    /**
+     * Dataset Id
+     */
+    dataset_id: string;
+    /**
+     * Expected Revision
+     */
+    expected_revision: number;
+    changes: CalibrationPatch;
+    /**
+     * Member Token
+     */
+    member_token: string;
+    /**
+     * Target Revisions
+     */
+    target_revisions?: {
+        [key: string]: number;
+    };
+    /**
+     * Accept Unknown
+     */
+    accept_unknown?: boolean;
 };
 
 /**
@@ -3000,6 +3202,46 @@ export type EquipmentApplication = {
 };
 
 /**
+ * EquipmentBatchCreate
+ */
+export type EquipmentBatchCreate = {
+    /**
+     * Action
+     */
+    action: 'create';
+    /**
+     * Device
+     */
+    device: ({
+        kind: 'camera';
+    } & CameraCreate) | ({
+        kind: 'filter';
+    } & FilterCreate) | ({
+        kind: 'telescope';
+    } & TelescopeCreate) | ({
+        kind: 'mount';
+    } & MountCreate);
+};
+
+/**
+ * EquipmentBatchReuse
+ */
+export type EquipmentBatchReuse = {
+    /**
+     * Action
+     */
+    action: 'reuse';
+    /**
+     * Equipment Id
+     */
+    equipment_id: string;
+    /**
+     * Expected Revision
+     */
+    expected_revision: number;
+};
+
+/**
  * EquipmentDelete
  */
 export type EquipmentDelete = {
@@ -3064,6 +3306,61 @@ export type EquipmentPage = {
 };
 
 /**
+ * EquipmentRegistrationBatch
+ */
+export type EquipmentRegistrationBatch = {
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Items
+     */
+    items: Array<EquipmentBatchCreate | EquipmentBatchReuse>;
+};
+
+/**
+ * EquipmentRegistrationItem
+ */
+export type EquipmentRegistrationItem = {
+    /**
+     * Index
+     */
+    index: number;
+    /**
+     * Status
+     */
+    status: 'created' | 'reused' | 'failed';
+    /**
+     * Equipment
+     */
+    equipment?: ({
+        kind: 'camera';
+    } & CameraOut) | ({
+        kind: 'filter';
+    } & FilterOut) | ({
+        kind: 'telescope';
+    } & TelescopeOut) | ({
+        kind: 'mount';
+    } & MountOut) | null;
+    error?: ErrorDetail | null;
+};
+
+/**
+ * EquipmentRegistrationReceipt
+ */
+export type EquipmentRegistrationReceipt = {
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Items
+     */
+    items: Array<EquipmentRegistrationItem>;
+};
+
+/**
  * EquipmentSetupCreate
  */
 export type EquipmentSetupCreate = {
@@ -3079,6 +3376,14 @@ export type EquipmentSetupCreate = {
      * Notes
      */
     notes?: string | null;
+    /**
+     * Accessories
+     */
+    accessories?: Array<SetupAccessory>;
+    /**
+     * Software
+     */
+    software?: Array<SetupSoftware>;
 };
 
 /**
@@ -3097,6 +3402,14 @@ export type EquipmentSetupOut = {
      * Notes
      */
     notes?: string | null;
+    /**
+     * Accessories
+     */
+    accessories?: Array<SetupAccessory>;
+    /**
+     * Software
+     */
+    software?: Array<SetupSoftware>;
     /**
      * Id
      */
@@ -3162,6 +3475,14 @@ export type EquipmentSetupPatch = {
      */
     notes?: string | null;
     /**
+     * Accessories
+     */
+    accessories?: Array<SetupAccessory> | null;
+    /**
+     * Software
+     */
+    software?: Array<SetupSoftware> | null;
+    /**
      * Status
      */
     status?: 'active' | 'archived' | null;
@@ -3206,6 +3527,28 @@ export type ErrorEnvelope = {
      * Request Id
      */
     request_id: string;
+};
+
+/**
+ * ExplicitImportBatch
+ */
+export type ExplicitImportBatch = {
+    /**
+     * Scan Id
+     */
+    scan_id: string;
+    /**
+     * Groups
+     */
+    groups: Array<ImportPreviewGroup>;
+    /**
+     * Request Id
+     */
+    request_id: string;
+    /**
+     * Review Token
+     */
+    review_token: string;
 };
 
 /**
@@ -3853,6 +4196,14 @@ export type FrozenEquipmentSetup = {
      * Components
      */
     components: Array<FrozenRegisteredMember | FrozenInlineMember>;
+    /**
+     * Accessories
+     */
+    accessories?: Array<SetupAccessory>;
+    /**
+     * Software
+     */
+    software?: Array<SetupSoftware>;
 };
 
 /**
@@ -3887,6 +4238,10 @@ export type FrozenInlineMember = {
      * Effective Focal Length Mm
      */
     effective_focal_length_mm?: number | null;
+    /**
+     * Camera Role
+     */
+    camera_role?: 'imaging' | 'guiding' | null;
 };
 
 /**
@@ -3925,6 +4280,10 @@ export type FrozenRegisteredMember = {
      * Effective Focal Length Mm
      */
     effective_focal_length_mm?: number | null;
+    /**
+     * Camera Role
+     */
+    camera_role?: 'imaging' | 'guiding' | null;
 };
 
 /**
@@ -4322,6 +4681,76 @@ export type ImageImportItem = {
 };
 
 /**
+ * ImageImportPreviewOut
+ */
+export type ImageImportPreviewOut = {
+    /**
+     * Scan Id
+     */
+    scan_id: string;
+    /**
+     * File Count
+     */
+    file_count: number;
+    /**
+     * Source Bytes
+     */
+    source_bytes: number;
+    /**
+     * Groups
+     */
+    groups: Array<ImportPreviewGroupOut>;
+    /**
+     * Details
+     */
+    details: Array<ImportPreviewFileOut>;
+    /**
+     * Detail Offset
+     */
+    detail_offset: number;
+    /**
+     * Review Token
+     */
+    review_token: string;
+    /**
+     * Suggested Groups
+     */
+    suggested_groups?: Array<ImportGroupSuggestion>;
+};
+
+/**
+ * ImageImportPreviewRequest
+ */
+export type ImageImportPreviewRequest = {
+    /**
+     * Scan Id
+     */
+    scan_id: string;
+    /**
+     * Groups
+     */
+    groups: Array<ImportPreviewGroup>;
+    /**
+     * Filter Aliases
+     */
+    filter_aliases?: {
+        [key: string]: string;
+    };
+    /**
+     * Detail Limit
+     */
+    detail_limit?: number;
+    /**
+     * Detail Offset
+     */
+    detail_offset?: number;
+    /**
+     * Group By
+     */
+    group_by?: 'filter_name' | 'frame_type' | 'binning' | 'exposure_seconds' | null;
+};
+
+/**
  * ImageImportReceipt
  */
 export type ImageImportReceipt = {
@@ -4375,6 +4804,10 @@ export type ImageImportReceipt = {
     error: {
         [key: string]: JsonValue;
     } | null;
+    /**
+     * Failures
+     */
+    failures?: Array<ImportFailureCount>;
 };
 
 /**
@@ -4615,6 +5048,10 @@ export type ImageWaitBody = {
      * Wait Seconds
      */
     wait_seconds?: number;
+    /**
+     * Summary Only
+     */
+    summary_only?: boolean;
 };
 
 /**
@@ -4859,6 +5296,155 @@ export type ImportDestinationReport = {
 };
 
 /**
+ * ImportFailureCount
+ */
+export type ImportFailureCount = {
+    /**
+     * Code
+     */
+    code: string;
+    /**
+     * Message
+     */
+    message?: string | null;
+    /**
+     * Affected Files
+     */
+    affected_files: number;
+};
+
+/**
+ * ImportGroupSuggestion
+ */
+export type ImportGroupSuggestion = {
+    /**
+     * Group Index
+     */
+    group_index: number;
+    /**
+     * Name
+     */
+    name: string;
+    key: JsonValue;
+    /**
+     * Files
+     */
+    files: Array<string>;
+};
+
+/**
+ * ImportPreviewFileOut
+ */
+export type ImportPreviewFileOut = {
+    /**
+     * Group Index
+     */
+    group_index: number;
+    /**
+     * File Id
+     */
+    file_id: string;
+    /**
+     * Path
+     */
+    path: string;
+    /**
+     * Values
+     */
+    values: {
+        [key: string]: {
+            [key: string]: JsonValue;
+        };
+    };
+    /**
+     * Filename Hints
+     */
+    filename_hints: {
+        [key: string]: JsonValue;
+    };
+    /**
+     * Equipment Candidates
+     */
+    equipment_candidates: Array<{
+        [key: string]: JsonValue;
+    }>;
+};
+
+/**
+ * ImportPreviewGroup
+ */
+export type ImportPreviewGroup = {
+    /**
+     * Destination
+     */
+    destination: ({
+        mode: 'standalone';
+    } & StandaloneDestination) | ({
+        mode: 'new_dataset';
+    } & NewDatasetDestination) | ({
+        mode: 'append_dataset';
+    } & AppendDatasetDestination);
+    /**
+     * Files
+     */
+    files: Array<ConfirmedFile>;
+    defaults?: ImportDefaults;
+    calibration?: CalibrationPatch;
+    /**
+     * Accept Unknown
+     */
+    accept_unknown?: boolean;
+};
+
+/**
+ * ImportPreviewGroupOut
+ */
+export type ImportPreviewGroupOut = {
+    /**
+     * Destination
+     */
+    destination: ({
+        mode: 'standalone';
+    } & StandaloneDestination) | ({
+        mode: 'new_dataset';
+    } & NewDatasetDestination) | ({
+        mode: 'append_dataset';
+    } & AppendDatasetDestination);
+    /**
+     * File Count
+     */
+    file_count: number;
+    /**
+     * Source Bytes
+     */
+    source_bytes: number;
+    /**
+     * Defaults
+     */
+    defaults: {
+        [key: string]: JsonValue;
+    };
+    /**
+     * Fields
+     */
+    fields: {
+        [key: string]: Array<ImportPreviewValue>;
+    };
+    /**
+     * Subframe Issues
+     */
+    subframe_issues: {
+        [key: string]: number;
+    };
+    /**
+     * Filter Channels
+     */
+    filter_channels: {
+        [key: string]: number;
+    };
+};
+
+/**
  * ImportPreviewProgress
  */
 export type ImportPreviewProgress = {
@@ -4882,6 +5468,21 @@ export type ImportPreviewProgress = {
      * Completed
      */
     completed: boolean;
+};
+
+/**
+ * ImportPreviewValue
+ */
+export type ImportPreviewValue = {
+    value: JsonValue;
+    /**
+     * Source
+     */
+    source: 'header' | 'user' | 'unknown';
+    /**
+     * Files
+     */
+    files: number;
 };
 
 /**
@@ -5190,6 +5791,10 @@ export type InlineComponent = {
      * Optical Accessory Id
      */
     optical_accessory_id?: string | null;
+    /**
+     * Camera Role
+     */
+    camera_role?: 'imaging' | 'guiding' | null;
 };
 
 /**
@@ -5220,6 +5825,10 @@ export type InlineComponentOut = {
      * Optical Accessory Id
      */
     optical_accessory_id?: string | null;
+    /**
+     * Camera Role
+     */
+    camera_role?: 'imaging' | 'guiding' | null;
     /**
      * Effective Focal Length Mm
      */
@@ -7861,7 +8470,11 @@ export type PublicationRetryBody = {
     /**
      * Expected Revision
      */
-    expected_revision: number;
+    expected_revision?: number | null;
+    /**
+     * Confirm Subframes
+     */
+    confirm_subframes?: Array<AssetRevisionRef>;
 };
 
 /**
@@ -7898,6 +8511,10 @@ export type RegisteredComponent = {
      * Optical Accessory Id
      */
     optical_accessory_id?: string | null;
+    /**
+     * Camera Role
+     */
+    camera_role?: 'imaging' | 'guiding' | null;
 };
 
 /**
@@ -7920,6 +8537,10 @@ export type RegisteredComponentOut = {
      * Optical Accessory Id
      */
     optical_accessory_id?: string | null;
+    /**
+     * Camera Role
+     */
+    camera_role?: 'imaging' | 'guiding' | null;
     /**
      * Effective Focal Length Mm
      */
@@ -8275,6 +8896,20 @@ export type ServiceHealth = {
 };
 
 /**
+ * SetupAccessory
+ */
+export type SetupAccessory = {
+    /**
+     * Kind
+     */
+    kind: 'focuser' | 'off_axis_guider' | 'filter_wheel' | 'other';
+    /**
+     * Name
+     */
+    name: string;
+};
+
+/**
  * SetupEquipmentChoice
  */
 export type SetupEquipmentChoice = {
@@ -8300,6 +8935,20 @@ export type SetupEquipmentChoice = {
     } & FilterNone) | ({
         mode: 'member';
     } & FilterMember);
+};
+
+/**
+ * SetupSoftware
+ */
+export type SetupSoftware = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Version
+     */
+    version?: string | null;
 };
 
 /**
@@ -13031,6 +13680,128 @@ export type CheckImageCalibrationResponses = {
 
 export type CheckImageCalibrationResponse = CheckImageCalibrationResponses[keyof CheckImageCalibrationResponses];
 
+export type PlanDatasetCalibrationData = {
+    body: DatasetCalibrationPlanRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/calibration/dataset-plan';
+};
+
+export type PlanDatasetCalibrationErrors = {
+    /**
+     * Authentication required
+     */
+    401: ErrorEnvelope;
+    /**
+     * Origin not allowed by the ComfyUI proxy
+     */
+    403: ErrorEnvelope;
+    /**
+     * Resource not found or outside the requested scope
+     */
+    404: ErrorEnvelope;
+    /**
+     * Method not allowed
+     */
+    405: ErrorEnvelope;
+    /**
+     * Revision conflict
+     */
+    409: ErrorEnvelope;
+    /**
+     * Validation error or invalid reference
+     */
+    422: ErrorEnvelope;
+    /**
+     * Internal error
+     */
+    500: ErrorEnvelope;
+    /**
+     * Service not configured or unavailable
+     */
+    503: ErrorEnvelope;
+    /**
+     * Service timeout
+     */
+    504: ErrorEnvelope;
+    /**
+     * Default Response
+     */
+    default: ErrorEnvelope;
+};
+
+export type PlanDatasetCalibrationError = PlanDatasetCalibrationErrors[keyof PlanDatasetCalibrationErrors];
+
+export type PlanDatasetCalibrationResponses = {
+    /**
+     * Successful Response
+     */
+    200: DatasetCalibrationPlan;
+};
+
+export type PlanDatasetCalibrationResponse = PlanDatasetCalibrationResponses[keyof PlanDatasetCalibrationResponses];
+
+export type BindDatasetCalibrationBatchData = {
+    body: DatasetCalibrationBatch;
+    path?: never;
+    query?: never;
+    url: '/api/v1/calibration/dataset-bindings';
+};
+
+export type BindDatasetCalibrationBatchErrors = {
+    /**
+     * Authentication required
+     */
+    401: ErrorEnvelope;
+    /**
+     * Origin not allowed by the ComfyUI proxy
+     */
+    403: ErrorEnvelope;
+    /**
+     * Resource not found or outside the requested scope
+     */
+    404: ErrorEnvelope;
+    /**
+     * Method not allowed
+     */
+    405: ErrorEnvelope;
+    /**
+     * Revision conflict
+     */
+    409: ErrorEnvelope;
+    /**
+     * Validation error or invalid reference
+     */
+    422: ErrorEnvelope;
+    /**
+     * Internal error
+     */
+    500: ErrorEnvelope;
+    /**
+     * Service not configured or unavailable
+     */
+    503: ErrorEnvelope;
+    /**
+     * Service timeout
+     */
+    504: ErrorEnvelope;
+    /**
+     * Default Response
+     */
+    default: ErrorEnvelope;
+};
+
+export type BindDatasetCalibrationBatchError = BindDatasetCalibrationBatchErrors[keyof BindDatasetCalibrationBatchErrors];
+
+export type BindDatasetCalibrationBatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImageOperationOut;
+};
+
+export type BindDatasetCalibrationBatchResponse = BindDatasetCalibrationBatchResponses[keyof BindDatasetCalibrationBatchResponses];
+
 export type CheckImportCalibrationData = {
     body: ScannedCalibrationCheckRequest;
     path?: never;
@@ -13232,7 +14003,12 @@ export type GetDatasetCalibrationData = {
          */
         dataset_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Summary Only
+         */
+        summary_only?: boolean;
+    };
     url: '/api/v1/datasets/{dataset_id}/calibration';
 };
 
@@ -15181,7 +15957,10 @@ export type InspectionEntriesApiV1ImportInspectionsScanIdEntriesGetResponses = {
 export type InspectionEntriesApiV1ImportInspectionsScanIdEntriesGetResponse = InspectionEntriesApiV1ImportInspectionsScanIdEntriesGetResponses[keyof InspectionEntriesApiV1ImportInspectionsScanIdEntriesGetResponses];
 
 export type SubmitApiV1ImportBatchesPostData = {
-    body: ImportBatchSubmit;
+    /**
+     * Body
+     */
+    body: ImportBatchSubmit | ExplicitImportBatch;
     path?: never;
     query?: never;
     url: '/api/v1/import-batches';
@@ -16692,6 +17471,67 @@ export type LibraryTrashDeleteApiV1LibraryTrashDeletePostResponses = {
 
 export type LibraryTrashDeleteApiV1LibraryTrashDeletePostResponse = LibraryTrashDeleteApiV1LibraryTrashDeletePostResponses[keyof LibraryTrashDeleteApiV1LibraryTrashDeletePostResponses];
 
+export type PreviewImageImportData = {
+    body: ImageImportPreviewRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/imports/preflight';
+};
+
+export type PreviewImageImportErrors = {
+    /**
+     * Authentication required
+     */
+    401: ErrorEnvelope;
+    /**
+     * Origin not allowed by the ComfyUI proxy
+     */
+    403: ErrorEnvelope;
+    /**
+     * Resource not found or outside the requested scope
+     */
+    404: ErrorEnvelope;
+    /**
+     * Method not allowed
+     */
+    405: ErrorEnvelope;
+    /**
+     * Revision conflict
+     */
+    409: ErrorEnvelope;
+    /**
+     * Validation error or invalid reference
+     */
+    422: ErrorEnvelope;
+    /**
+     * Internal error
+     */
+    500: ErrorEnvelope;
+    /**
+     * Service not configured or unavailable
+     */
+    503: ErrorEnvelope;
+    /**
+     * Service timeout
+     */
+    504: ErrorEnvelope;
+    /**
+     * Default Response
+     */
+    default: ErrorEnvelope;
+};
+
+export type PreviewImageImportError = PreviewImageImportErrors[keyof PreviewImageImportErrors];
+
+export type PreviewImageImportResponses = {
+    /**
+     * Successful Response
+     */
+    200: ImageImportPreviewOut;
+};
+
+export type PreviewImageImportResponse = PreviewImageImportResponses[keyof PreviewImageImportResponses];
+
 export type CreateImportApiV1ImportsPostData = {
     /**
      * Body
@@ -16832,7 +17672,12 @@ export type GetImageImportRequestData = {
          */
         request_id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Summary Only
+         */
+        summary_only?: boolean;
+    };
     url: '/api/v1/imports/requests/{request_id}';
 };
 
@@ -19586,6 +20431,133 @@ export type CreateEquipmentApiV1EquipmentPostResponses = {
 };
 
 export type CreateEquipmentApiV1EquipmentPostResponse = CreateEquipmentApiV1EquipmentPostResponses[keyof CreateEquipmentApiV1EquipmentPostResponses];
+
+export type RegisterEquipmentBatchData = {
+    body: EquipmentRegistrationBatch;
+    path?: never;
+    query?: never;
+    url: '/api/v1/equipment/registrations';
+};
+
+export type RegisterEquipmentBatchErrors = {
+    /**
+     * Authentication required
+     */
+    401: ErrorEnvelope;
+    /**
+     * Origin not allowed by the ComfyUI proxy
+     */
+    403: ErrorEnvelope;
+    /**
+     * Resource not found or outside the requested scope
+     */
+    404: ErrorEnvelope;
+    /**
+     * Method not allowed
+     */
+    405: ErrorEnvelope;
+    /**
+     * Revision conflict
+     */
+    409: ErrorEnvelope;
+    /**
+     * Validation error or invalid reference
+     */
+    422: ErrorEnvelope;
+    /**
+     * Internal error
+     */
+    500: ErrorEnvelope;
+    /**
+     * Service not configured or unavailable
+     */
+    503: ErrorEnvelope;
+    /**
+     * Service timeout
+     */
+    504: ErrorEnvelope;
+    /**
+     * Default Response
+     */
+    default: ErrorEnvelope;
+};
+
+export type RegisterEquipmentBatchError = RegisterEquipmentBatchErrors[keyof RegisterEquipmentBatchErrors];
+
+export type RegisterEquipmentBatchResponses = {
+    /**
+     * Successful Response
+     */
+    200: EquipmentRegistrationReceipt;
+};
+
+export type RegisterEquipmentBatchResponse = RegisterEquipmentBatchResponses[keyof RegisterEquipmentBatchResponses];
+
+export type GetEquipmentRegistrationData = {
+    body?: never;
+    path: {
+        /**
+         * Request Id
+         */
+        request_id: string;
+    };
+    query?: never;
+    url: '/api/v1/equipment/registrations/{request_id}';
+};
+
+export type GetEquipmentRegistrationErrors = {
+    /**
+     * Authentication required
+     */
+    401: ErrorEnvelope;
+    /**
+     * Origin not allowed by the ComfyUI proxy
+     */
+    403: ErrorEnvelope;
+    /**
+     * Resource not found or outside the requested scope
+     */
+    404: ErrorEnvelope;
+    /**
+     * Method not allowed
+     */
+    405: ErrorEnvelope;
+    /**
+     * Revision conflict
+     */
+    409: ErrorEnvelope;
+    /**
+     * Validation error or invalid reference
+     */
+    422: ErrorEnvelope;
+    /**
+     * Internal error
+     */
+    500: ErrorEnvelope;
+    /**
+     * Service not configured or unavailable
+     */
+    503: ErrorEnvelope;
+    /**
+     * Service timeout
+     */
+    504: ErrorEnvelope;
+    /**
+     * Default Response
+     */
+    default: ErrorEnvelope;
+};
+
+export type GetEquipmentRegistrationError = GetEquipmentRegistrationErrors[keyof GetEquipmentRegistrationErrors];
+
+export type GetEquipmentRegistrationResponses = {
+    /**
+     * Successful Response
+     */
+    200: EquipmentRegistrationReceipt;
+};
+
+export type GetEquipmentRegistrationResponse = GetEquipmentRegistrationResponses[keyof GetEquipmentRegistrationResponses];
 
 export type GetEquipmentApiV1EquipmentEquipmentIdGetData = {
     body?: never;

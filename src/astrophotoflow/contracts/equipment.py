@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 from pydantic import Field, field_validator
-from astrophotoflow.contracts.common import CfaPattern, EquipmentKind, PageMetadata, SnapshotModel, StrictModel, UuidInput, check_name, finite
+from astrophotoflow.contracts.common import CfaPattern, EquipmentKind, ErrorDetail, PageMetadata, SnapshotModel, StrictModel, UuidInput, check_name, finite
 
 class CameraSpecs(StrictModel):
     sensor_width_px: int | None = Field(default=None, gt=0)
@@ -133,6 +133,31 @@ class TelescopeOut(EquipmentOutBase):
 class MountOut(EquipmentOutBase):
     kind: Literal['mount']
 EquipmentOut = Annotated[CameraOut | FilterOut | TelescopeOut | MountOut, Field(discriminator='kind')]
+
+class EquipmentBatchCreate(StrictModel):
+    action: Literal['create']
+    device: EquipmentCreate
+
+class EquipmentBatchReuse(StrictModel):
+    action: Literal['reuse']
+    equipment_id: UuidInput
+    expected_revision: int = Field(ge=1)
+
+EquipmentRegistration = Annotated[EquipmentBatchCreate | EquipmentBatchReuse, Field(discriminator='action')]
+
+class EquipmentRegistrationBatch(StrictModel):
+    request_id: UuidInput
+    items: list[EquipmentRegistration] = Field(min_length=1, max_length=200)
+
+class EquipmentRegistrationItem(StrictModel):
+    index: int = Field(ge=0)
+    status: Literal['created', 'reused', 'failed']
+    equipment: EquipmentOut | None = None
+    error: ErrorDetail | None = None
+
+class EquipmentRegistrationReceipt(StrictModel):
+    request_id: UuidInput
+    items: list[EquipmentRegistrationItem]
 
 class EquipmentQuery(StrictModel):
     limit: int = Field(default=50, ge=1, le=200, strict=False)

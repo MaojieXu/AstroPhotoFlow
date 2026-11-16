@@ -1,21 +1,19 @@
 # Agent Note: 共享模块契约与隔离工作空间
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-并行开发要避免端口、运行资源与数据相互干扰。
+并行开发与多个工作空间共享进程、端口和数据库，容易让模块互相读私有 ORM，也让验证状态互相污染。
 
 ## Decision
 
-建立共享模块契约和隔离 workspace，并在开发记录里分开源码、运行环境与实际验证。
+以 `contracts`、`core`、`data`、`software`、`nodes`、`interfaces` 分层；跨模块只通过公开入口合作，数据模块以 `modules/data/public.py` 为边界，`contracts` 只依赖标准库与 Pydantic，`core` 不依赖业务，`interfaces` 不直接写 SQLite。每个 workspace 拥有独立配置、数据库、素材目录、预览和运行记录。
 
 ## Alternatives considered
 
-现存材料未记载该项决定曾比较的其他方案。
+共享一个全局数据库会让 workspace 之间难以隔离；每个模块独立服务会引入不必要的网络与部署成本。当前选择是模块化单体加文件级 workspace 隔离。
 
 ## Consequences
 
-可在私有 workspace 验证模块，隔离验证与默认实例的实际状态分开。
-
-依据见 [提交 3f72b71c](https://github.com/MaojieXu/AstroPhotoFlow/commit/3f72b71ca2b4e3a13aad7bc0ef4893008906a325)、[提交 0664ea73](https://github.com/MaojieXu/AstroPhotoFlow/commit/0664ea7358d4b7b7f3f9d027b1b6edf2a452d2aa)。
+`tests/architecture/test_import_boundaries.py` 持续检查边界；显式迁移元数据是 `core` 的已知例外；新增跨模块能力先找公开入口，不新增第二套模型或私有导入。

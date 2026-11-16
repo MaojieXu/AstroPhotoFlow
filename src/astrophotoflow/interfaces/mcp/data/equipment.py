@@ -16,6 +16,8 @@ from astrophotoflow.contracts.equipment import (
     CameraSpecs,
     EquipmentOut,
     EquipmentPage,
+    EquipmentRegistrationBatch,
+    EquipmentRegistrationReceipt,
     FilterCreate,
     FilterOut,
     FilterPatch,
@@ -48,6 +50,24 @@ UPDATE = {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": Fals
 def build_server() -> FastMCP:
     mcp = tool_namespace("equipment")
 
+    @mcp.tool(name="register_batch", annotations={**CREATE, "idempotentHint": True}, description=(
+        "Register mixed confirmed cameras, telescopes, mounts and filters in one request. Search possible duplicates "
+        "and let the user explicitly choose create or reuse with current revision; never merge by name or channel. "
+        "For suggested filter channel/bandwidth, cite the exact product label or reliable source and ask before saving; "
+        "if the product is ambiguous, verify it or leave fields unknown. Query registration by request_id if the outcome is uncertain. "
+        "批量登记设备 相机 望远镜 赤道仪 滤镜 同名 复用 来源"
+    ))
+    @service_errors
+    def register_batch(body: EquipmentRegistrationBatch, *, client: AssetClient = Depends(service_client)) -> EquipmentRegistrationReceipt:
+        return client.register_equipment_batch(body)
+
+    @mcp.tool(name="get_registration", annotations=READ_ONLY, description=(
+        "Read the original result of a confirmed equipment registration by request_id. 设备 批量 登记 回执 查询"
+    ))
+    @service_errors
+    def get_registration(request_id: UuidInput, *, client: AssetClient = Depends(service_client)) -> EquipmentRegistrationReceipt:
+        return client.get_equipment_registration(str(request_id))
+
     @mcp.tool(name="search", annotations=READ_ONLY, description="Find registered cameras, telescopes, filters and mounts by name/model and equipment_type. Same names may identify different physical devices; never merge automatically. 查询搜索我的设备库 相机 望远镜 滤镜 赤道仪 型号 重名。Deletion: data_equipment_management_preview_delete then data_equipment_management_delete.")
     @service_errors
     def search(query: EquipmentSearch | None = None, *, client: AssetClient = Depends(service_client)) -> EquipmentPage:
@@ -72,7 +92,7 @@ def build_server() -> FastMCP:
         return client.create_equipment(TelescopeCreate(kind="telescope", name=name, model=model, notes=notes,
                                                        specs=TelescopeSpecs() if specs is MISSING else specs))
 
-    @mcp.tool(name="register_filter", annotations=CREATE, description='Register one physical filter; only name is required. Keep the actual name. ' + FILTER_CHANNEL_PROMPT + ' Few-shot: {"name":"Baader Ha 6.5nm","specs":{"channel":"H","bandwidth_nm":6.5}}. 添加登记我的滤镜 通道 Channel 带宽 设备库。Unknown acceptance: search/reconcile without replay.')
+    @mcp.tool(name="register_filter", annotations=CREATE, description='Register one physical filter; only name is required. Keep the actual name. ' + FILTER_CHANNEL_PROMPT + ' Cite the exact product label or reliable specification for suggested channel and bandwidth. Verify ambiguous labels or leave values unknown. Few-shot: {"name":"Baader Ha 6.5nm","specs":{"channel":"H","bandwidth_nm":6.5}}. 添加登记我的滤镜 通道 Channel 带宽 设备库。Unknown acceptance: search/reconcile without replay.')
     @service_errors
     def register_filter(name: EquipmentName, model: str | None = None, notes: str | None = None,
                         specs: FilterSpecs | MISSING = MISSING, *, client: AssetClient = Depends(service_client)) -> FilterOut:

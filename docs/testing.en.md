@@ -38,19 +38,6 @@ Test layers cover documentation, Python, architecture, frontend, browser, and di
 - Reports go to `.artifacts/reports/browser/`. Parallel browser runs use `APF_BROWSER_REPORT` for a dedicated subdirectory, and parallel pytest runs use `--basetemp=.artifacts/pytest-<task>` for a dedicated temporary directory.
 - The worker count is 1 and failures are not retried automatically; failures keep traces and screenshots, and native queue or restart scenarios that are not explicitly enabled are reported as skipped, not passed.
 
-## Real materials
-
-`tests/real_data/` uses five original source directories with explicit groups in `tests/fixtures/real-data-catalog.json`. The authored lists contain 30 subframe groups and 10 standalone Masters, totaling 514 files. Cases check every header, representative imports, current members, shared calibration, interface parity, readable layout, JSON synchronization and status propagation.
-
-Supply the source root with `--real-data-root`. Omission reports a skip reason. An explicitly supplied missing directory or changed baseline fails. Sources are read-only, and copies, databases and fault injection use pytest temporary directories. Full copying additionally requires `--run-full-import`.
-
-```powershell
-uv run --locked --no-sync pytest tests/real_data --real-data-root "E:/AstroPhotoFlow/Erellaz" -m "not full_import"
-uv run --locked --no-sync pytest tests/real_data --real-data-root "E:/AstroPhotoFlow/Erellaz" --run-full-import -m full_import
-```
-
-Markers are `real_data`, `full_import` and `plan_a`. Receipts under `.artifacts/reports/real-data/` retain sources, task IDs, phases, errors and passed/failed/skipped counts. Controlled successful receipts verify status propagation. Actual software processing is recorded separately.
-
 ## Validation boundaries
 
 - Automated tests prove implementation and contracts; real execution proves service, engine, and native page state; users complete user acceptance on real assets and the workbench.

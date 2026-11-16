@@ -4,7 +4,7 @@
 
 ## 负责人和有效期
 
-接手本地工作台验证的维护者负责。2026-11-08 创建，2026-11-22 到期。长期事实归[前端](../subsystems/frontend.md)和[发行](../release.md)，决策归[品牌与入口笔记](../../.agents/notes/implemented/simplification/2026-11-08-local-workbench-brand-and-entrypoints.md)。
+接手本地工作台验证的维护者负责。2026-11-08 创建，2026-11-22 到期。长期事实归[前端](../subsystems/frontend.md)和[发行](../release.md)，决策归[品牌与入口笔记](../../.agents/notes/archived/legacy-2026-11-12/implemented/simplification/2026-11-08-local-workbench-brand-and-entrypoints.md)。
 
 ## 当前状态
 

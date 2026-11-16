@@ -56,6 +56,10 @@ def compare_facts(source: dict, target: dict, frame_type: str) -> list[dict]:
             issue('METADATA_UNKNOWN', field, 'warning', a, b)
         elif a != b:
             issue('METADATA_MISMATCH', field, 'warning', a, b)
+    for field in ('camera_name', 'filter_name') if frame_type == 'flat' else ('camera_name',):
+        a, b = (left.get(field), right.get(field))
+        if a and b and a.strip().casefold() != b.strip().casefold():
+            issue('OBSERVED_LABEL_DIFFERS', field, 'warning', a, b)
     for field in ('dimensions', 'pixel_layout'):
         a, b = (source.get(field), target.get(field))
         if a is None or b is None:

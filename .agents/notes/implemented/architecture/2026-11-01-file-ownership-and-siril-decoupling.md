@@ -1,21 +1,19 @@
-# Agent Note: 明确文件归属并解除平台的 Siril 特例
+# Agent Note: 固定引擎并把私有集成留在 Bundle
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-源码、生成物、安装副本和缓存易被混用，平台仍有 Siril 专属处理。
+直接把上游 ComfyUI 当普通依赖安装，会让引擎版本、前端资源和平台补丁随环境漂移；把 Siril 等私有软件塞进平台发行物又会混淆许可证与维护边界。
 
 ## Decision
 
-核对文件读写归属，平台保留通用 SDK 与目录，Siril 适配和运行资源留在独立 Bundle。
+仓库固定一份 ComfyUI 源码与提交，构建时压缩为 `vendor/comfyui-0.42.0.zip` 并记录来源与哈希；运行前校验后解压到 workspace 运行时。Siril 作为独立私有 Bundle，平台只保留通用 SDK、目录快照与调用边界；平台 wheel 不包含 Siril 实现。
 
 ## Alternatives considered
 
-现存材料未记载该项决定曾比较的其他方案。
+`pip install comfyui` 无法锁定平台补丁与前端资源；把 Siril 打进 wheel 会扩大发行物并绕过其独立分发。两者都被否决。
 
 ## Consequences
 
-平台发行不夹带独立软件实现。集成检查覆盖非 Siril 元数据保真，未发布新的 Siril tag。
-
-依据见 [提交 9c2f7f24](https://github.com/MaojieXu/AstroPhotoFlow/commit/9c2f7f244febdd99bd957a40d6013b90b59f72fd)、[提交 3b43b043](https://github.com/MaojieXu/AstroPhotoFlow/commit/3b43b0430368b7433d00f55c3b7bdd4f8bcebf1e)、[提交 56c376ed](https://github.com/MaojieXu/AstroPhotoFlow/commit/56c376ed2ca784a18acbbd2e8ba39a778533f8a7)、[repository-layout.md](https://github.com/MaojieXu/AstroPhotoFlow/blob/a3857c745b63d830800dfe49362a39480fe69788/docs/architecture/repository-layout.md)。
+引擎升级必须重新构建 zip 并回归画布、节点、队列和执行；首次运行需要下载 CPU PyTorch 与 ComfyUI 依赖，体积明显大于 wheel；离线安装需要额外准备运行时缓存。

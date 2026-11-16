@@ -5,23 +5,39 @@ from pydantic import Field, field_validator
 from astrophotoflow.contracts.common import EquipmentKind, PageMetadata, StrictModel, UuidInput, check_name
 from astrophotoflow.contracts.equipment import EquipmentCreate
 
+CameraRole = Literal['imaging', 'guiding']
+
 class RegisteredComponent(StrictModel):
     id: UuidInput | None = None
     source: Literal['registered']
     equipment_id: UuidInput
     optical_accessory_id: UuidInput | None = None
+    camera_role: CameraRole | None = None
 
 class InlineComponent(StrictModel):
     id: UuidInput | None = None
     source: Literal['inline']
     equipment: EquipmentCreate
     optical_accessory_id: UuidInput | None = None
+    camera_role: CameraRole | None = None
 SetupComponent = Annotated[RegisteredComponent | InlineComponent, Field(discriminator='source')]
+
+class SetupAccessory(StrictModel):
+    kind: Literal['focuser', 'off_axis_guider', 'filter_wheel', 'other']
+    name: str
+    _name = field_validator('name')(check_name)
+
+class SetupSoftware(StrictModel):
+    name: str
+    version: str | None = None
+    _name = field_validator('name')(check_name)
 
 class EquipmentSetupCreate(StrictModel):
     name: str
     components: list[SetupComponent] = Field(default_factory=list)
     notes: str | None = None
+    accessories: list[SetupAccessory] = Field(default_factory=list)
+    software: list[SetupSoftware] = Field(default_factory=list)
     _name = field_validator('name')(check_name)
 
 class EquipmentSetupPatch(StrictModel):
@@ -29,6 +45,8 @@ class EquipmentSetupPatch(StrictModel):
     name: str | None = None
     components: list[SetupComponent] | None = None
     notes: str | None = None
+    accessories: list[SetupAccessory] | None = None
+    software: list[SetupSoftware] | None = None
     status: Literal['active', 'archived'] | None = None
 
     @field_validator('name')

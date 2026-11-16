@@ -2,6 +2,7 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
+from astrophotoflow.contracts.image_imports import ExplicitImportBatch
 from astrophotoflow.contracts.import_batches import (
     BatchOut,
     ImportBatchProjectRetry,
@@ -45,7 +46,7 @@ class ImportOperations:
     def list_inspection_entries(self, scan_id: str, kind: str = 'files', group_id: str | None = None, limit: int = 50, offset: int = 0) -> InspectionPage:
         return self.request('GET', f'/import-inspections/{scan_id}/entries', params={'kind': kind, 'group_id': group_id, 'limit': limit, 'offset': offset}, adapter=TypeAdapter(InspectionPage))
 
-    def submit_import_batch(self, body: ImportBatchSubmit) -> BatchOut:
+    def submit_import_batch(self, body: ImportBatchSubmit | ExplicitImportBatch) -> BatchOut:
         return self.request('POST', '/import-batches', json=body, adapter=TypeAdapter(BatchOut))
 
     def get_import_batch(self, request_id: str) -> BatchOut:

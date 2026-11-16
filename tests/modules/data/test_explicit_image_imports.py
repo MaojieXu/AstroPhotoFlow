@@ -106,6 +106,71 @@ def test_file_facts_are_unclassified_by_filename_and_do_not_suggest_groups(envir
     with database.read_session() as session:
         assert session.scalar(select(func.count()).select_from(Asset)) == 0
 
+
+def test_light_requires_confirmed_subframe_before_queueing_and_accepts_shared_default(environment):
+    from astrophotoflow.modules.data.imports.models import AssetTask
+
+    source, _, database = environment
+    for name in ('light-a.fits', 'light-b.fits'):
+        photo(source / name, frame='LIGHT')
+    observed, entries = scan(environment)
+    assert all(entry['observed']['classification'] == {'frame_class': None, 'frame_type': 'light'} for entry in entries)
+    with pytest.raises(ApiError) as caught:
+        submit(environment, request(observed, entries))
+    assert caught.value.message_key == 'import_group_requires_subframes'
+    assert caught.value.message_params == {'count': 2}
+    assert caught.value.fields == [{'path': 'files.classification.frame_class.unknown', 'message': '2'}]
+    with database.read_session() as session:
+        assert session.scalar(select(func.count()).select_from(AssetTask)) == 0
+        assert session.scalar(select(func.count()).select_from(Asset)) == 0
+
+    result = submit(environment, request(observed, entries, defaults={
+        'metadata': {'classification': {'frame_class': 'subframe'}},
+    }))
+    assert result['status'] == 'completed'
+    assert result['stages']['originals'] == {'available': 2, 'total': 2}
+
+
+def test_recover_historical_unclassified_group_from_originals(environment, monkeypatch):
+    from astrophotoflow.contracts.image_management import AssetRevisionRef
+    from astrophotoflow.modules.data.imports import explicit
+
+    source, _, database = environment
+    for name in ('light-a.fits', 'light-b.fits'):
+        photo(source / name, frame='LIGHT')
+    observed, entries = scan(environment)
+    body = request(observed, entries)
+    with monkeypatch.context() as legacy:
+        legacy.setattr(explicit, '_validate_group_classification', lambda *_: None)
+        result = submit(environment, body)
+    assert result['stages']['publication']['state'] == 'blocked'
+    assert result['failures'][0]['affected_files'] == 2
+    assert result['stages']['originals']['available'] == 2
+
+    ids = [item['asset_id'] for item in result['items']]
+    with database.read_session() as session:
+        originals = [(asset.storage_location, asset.content_hash) for asset in (session.get(Asset, id_) for id_ in ids)]
+        revisions = [session.get(Asset, id_).revision for id_ in ids]
+    retry = ImagePublicationRetry(
+        request_id=uuid4(), task_id=UUID(result['task_id']),
+        confirm_subframes=[AssetRevisionRef(asset_id=UUID(id_), expected_revision=revision)
+                           for id_, revision in zip(ids, revisions, strict=True)],
+    )
+    with database.write_session() as session:
+        repaired = retry_image_publication(session, retry.task_id, retry)
+    assert repaired['status'] == 'completed'
+    assert [item['asset_id'] for item in repaired['items']] == ids
+    with database.read_session() as session:
+        receipt = get_image_import(session, retry.request_id, summary_only=True)
+        assert receipt['request_id'] == str(body.request_id)
+        assert receipt['organization_recovery']['request_id'] == str(retry.request_id)
+        assert receipt['items'] == []
+        assert receipt['stages']['originals']['available'] == 2
+        assert [(asset.storage_location, asset.content_hash) for asset in
+                (session.get(Asset, id_) for id_ in ids)] == originals
+    with database.write_session() as session:
+        assert retry_image_publication(session, retry.task_id, retry) == repaired
+
 def test_order_per_file_metadata_null_zero_and_request_identity(environment):
     source, settings, database = environment
     photo(source / 'a.fits')
@@ -499,8 +564,8 @@ def test_retry_publication_does_not_report_unavailable_originals_as_completed(mo
     from types import SimpleNamespace
     from astrophotoflow.modules.data.imports import explicit
     task_id = str(uuid4())
-    root = SimpleNamespace(id=task_id, status=original_status, report={}, image_import_plan={'root_task_id': task_id, 'publication': {'state': 'blocked', 'errors': []}})
-    session = SimpleNamespace(get=lambda *_args: root, flush=lambda: None)
+    root = SimpleNamespace(id=task_id, status=original_status, report={}, image_import_plan={'root_task_id': task_id, 'destination': {'mode': 'standalone'}, 'publication': {'state': 'blocked', 'errors': []}})
+    session = SimpleNamespace(get=lambda model, _: root if model is explicit.AssetTask else None, scalar=lambda *_: None, add=lambda *_: None, flush=lambda: None)
     monkeypatch.setattr(explicit, 'publish_image_import', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(explicit, '_task_family', lambda *_args: [root])
     monkeypatch.setattr(explicit, '_family_items', lambda *_args: [SimpleNamespace(content_status='pending', metadata_status='pending', status='cancelled')])
@@ -527,8 +592,8 @@ def test_retry_publication_keeps_pending_metadata_incomplete(monkeypatch):
     from types import SimpleNamespace
     from astrophotoflow.modules.data.imports import explicit
     task_id = str(uuid4())
-    root = SimpleNamespace(id=task_id, status='completed_with_errors', report={}, image_import_plan={'root_task_id': task_id, 'publication': {'state': 'published', 'errors': []}})
-    session = SimpleNamespace(get=lambda *_args: root, flush=lambda: None)
+    root = SimpleNamespace(id=task_id, status='completed_with_errors', report={}, image_import_plan={'root_task_id': task_id, 'destination': {'mode': 'standalone'}, 'publication': {'state': 'published', 'errors': []}})
+    session = SimpleNamespace(get=lambda model, _: root if model is explicit.AssetTask else None, scalar=lambda *_: None, add=lambda *_: None, flush=lambda: None)
     monkeypatch.setattr(explicit, '_task_family', lambda *_args: [root])
     monkeypatch.setattr(explicit, 'publish_image_import', lambda *_args, **_kwargs: None)
     monkeypatch.setattr(explicit, '_family_items', lambda *_args: [SimpleNamespace(content_status='available', metadata_status='pending', status='cancelled')])

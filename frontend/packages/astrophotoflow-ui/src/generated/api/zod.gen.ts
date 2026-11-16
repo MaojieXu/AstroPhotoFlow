@@ -191,6 +191,27 @@ export const zCalibrationDisabled = z.object({
 }).strict();
 
 /**
+ * CalibrationIssueSummary
+ */
+export const zCalibrationIssueSummary = z.object({
+    master_id: z.uuid(),
+    slot: z.enum([
+        'bias',
+        'dark',
+        'flat',
+        'dark_flat'
+    ]),
+    field: z.string(),
+    code: z.string(),
+    severity: z.enum([
+        'conflict',
+        'unknown',
+        'warning'
+    ]),
+    affected_files: z.int().gte(1)
+}).strict();
+
+/**
  * CalibrationSearch
  */
 export const zCalibrationSearch = z.object({
@@ -311,7 +332,13 @@ export const zCalibrationSlotDetail = z.object({
         'not_applicable'
     ]),
     target_detail: zCalibrationTargetDetail.nullish(),
-    check_state: z.literal('not_checked').optional().default('not_checked')
+    check_state: z.enum([
+        'not_checked',
+        'compatible',
+        'warning',
+        'unknown',
+        'conflict'
+    ]).optional().default('not_checked')
 }).strict();
 
 /**
@@ -617,6 +644,41 @@ export const zCalibrationSearchRequest = z.object({
 }).strict();
 
 /**
+ * DatasetCalibrationPlanRequest
+ */
+export const zDatasetCalibrationPlanRequest = z.object({
+    dataset_ids: z.array(z.uuid()).min(1).max(25),
+    slots: z.array(z.enum([
+        'bias',
+        'dark',
+        'flat',
+        'dark_flat'
+    ])).min(1).max(4).optional(),
+    candidate_limit: z.int().gte(1).lte(20).optional().default(5),
+    search_text: z.string().nullish()
+}).strict();
+
+/**
+ * DatasetCalibrationSelection
+ */
+export const zDatasetCalibrationSelection = z.object({
+    dataset_id: z.uuid(),
+    expected_revision: z.int().gte(1),
+    changes: zCalibrationPatch,
+    member_token: z.string().regex(/^[a-f0-9]{64}$/),
+    target_revisions: z.record(z.string(), z.int().gte(1)).optional(),
+    accept_unknown: z.boolean().optional().default(false)
+}).strict();
+
+/**
+ * DatasetCalibrationBatch
+ */
+export const zDatasetCalibrationBatch = z.object({
+    request_id: z.uuid(),
+    groups: z.array(zDatasetCalibrationSelection).min(1).max(25)
+}).strict();
+
+/**
  * DatasetCalibrationUpdate
  */
 export const zDatasetCalibrationUpdate = z.object({
@@ -769,6 +831,15 @@ export const zCapabilityDisplay = z.object({
     parameters: z.record(z.string(), zDisplayLabel).optional(),
     inputs: z.record(z.string(), zDisplayLabel).optional(),
     outputs: z.record(z.string(), zDisplayLabel).optional()
+}).strict();
+
+/**
+ * EquipmentBatchReuse
+ */
+export const zEquipmentBatchReuse = z.object({
+    action: z.literal('reuse'),
+    equipment_id: z.uuid(),
+    expected_revision: z.int().gte(1)
 }).strict();
 
 /**
@@ -1157,7 +1228,8 @@ export const zImageInspectionHttpRequest = z.object({
  * ImageWaitBody
  */
 export const zImageWaitBody = z.object({
-    wait_seconds: z.number().gte(0).lte(20).optional().default(20)
+    wait_seconds: z.number().gte(0).lte(20).optional().default(20),
+    summary_only: z.boolean().optional().default(false)
 }).strict();
 
 /**
@@ -1203,6 +1275,15 @@ export const zImportContentProgress = z.object({
     bytes_total: z.int().gte(0),
     bytes_copied: z.int().gte(0),
     completed: z.boolean()
+}).strict();
+
+/**
+ * ImportFailureCount
+ */
+export const zImportFailureCount = z.object({
+    code: z.string(),
+    message: z.string().nullish(),
+    affected_files: z.int().gte(0)
 }).strict();
 
 /**
@@ -1502,7 +1583,8 @@ export const zCalibrationCheckPage = z.object({
     unknown_count: z.int().gte(0),
     warning_count: z.int().gte(0).optional().default(0),
     master_required_count: z.int().gte(0),
-    items: z.array(zCalibrationCheckItem)
+    items: z.array(zCalibrationCheckItem),
+    issue_summary: z.array(zCalibrationIssueSummary).optional()
 }).strict();
 
 /**
@@ -1525,6 +1607,52 @@ export const zCalibrationEffect = z.object({
         dark_flat: z.string().optional()
     }).strict().optional(),
     parameter_calibrations: z.record(z.string(), zJsonValue).optional()
+}).strict();
+
+/**
+ * CalibrationPlanCandidate
+ */
+export const zCalibrationPlanCandidate = z.object({
+    target: zCalibrationTarget,
+    name: z.string(),
+    revision: z.int().gte(1).nullish(),
+    state: z.enum([
+        'compatible',
+        'warning',
+        'unknown',
+        'conflict'
+    ]),
+    affected_files: z.int().gte(0),
+    requires_unknown_confirmation: z.boolean(),
+    issue_summary: z.array(zCalibrationIssueSummary),
+    matches: z.array(z.record(z.string(), zJsonValue))
+}).strict();
+
+/**
+ * CalibrationPlanSlot
+ */
+export const zCalibrationPlanSlot = z.object({
+    slot: z.enum([
+        'bias',
+        'dark',
+        'flat',
+        'dark_flat'
+    ]),
+    considered: z.int().gte(0),
+    total: z.int().gte(0),
+    candidates: z.array(zCalibrationPlanCandidate)
+}).strict();
+
+/**
+ * CalibrationPlanGroup
+ */
+export const zCalibrationPlanGroup = z.object({
+    dataset_id: z.uuid(),
+    revision: z.int().gte(1),
+    name: z.string(),
+    member_count: z.int().gte(0),
+    member_token: z.string(),
+    slots: z.array(zCalibrationPlanSlot)
 }).strict();
 
 /**
@@ -1623,7 +1751,15 @@ export const zDatasetCalibrationOut = z.object({
         dark: zCalibrationSlotDetail.optional(),
         flat: zCalibrationSlotDetail.optional(),
         dark_flat: zCalibrationSlotDetail.optional()
-    }).strict()
+    }).strict(),
+    issue_summary: z.array(zCalibrationIssueSummary).optional()
+}).strict();
+
+/**
+ * DatasetCalibrationPlan
+ */
+export const zDatasetCalibrationPlan = z.object({
+    groups: z.array(zCalibrationPlanGroup)
 }).strict();
 
 /**
@@ -1811,7 +1947,43 @@ export const zImageImportReceipt = z.object({
     items_limit: z.int().gte(1),
     items_offset: z.int().gte(0),
     next_poll_seconds: z.int().nullable(),
-    error: z.record(z.string(), zJsonValue).nullable()
+    error: z.record(z.string(), zJsonValue).nullable(),
+    failures: z.array(zImportFailureCount).optional()
+}).strict();
+
+/**
+ * ImportGroupSuggestion
+ */
+export const zImportGroupSuggestion = z.object({
+    group_index: z.int().gte(0),
+    name: z.string(),
+    key: zJsonValue,
+    files: z.array(z.uuid())
+}).strict();
+
+/**
+ * ImportPreviewFileOut
+ */
+export const zImportPreviewFileOut = z.object({
+    group_index: z.int().gte(0),
+    file_id: z.uuid(),
+    path: z.string(),
+    values: z.record(z.string(), z.record(z.string(), zJsonValue)),
+    filename_hints: z.record(z.string(), zJsonValue),
+    equipment_candidates: z.array(z.record(z.string(), zJsonValue))
+}).strict();
+
+/**
+ * ImportPreviewValue
+ */
+export const zImportPreviewValue = z.object({
+    value: zJsonValue,
+    source: z.enum([
+        'header',
+        'user',
+        'unknown'
+    ]),
+    files: z.int().gte(1)
 }).strict();
 
 /**
@@ -3222,7 +3394,8 @@ export const zProjectReferenceDeleteResult = z.object({
  */
 export const zPublicationRetryBody = z.object({
     request_id: z.uuid(),
-    expected_revision: z.int().gte(1)
+    expected_revision: z.int().gte(1).nullish(),
+    confirm_subframes: z.array(zAssetRevisionRef).optional()
 }).strict();
 
 /**
@@ -3356,7 +3529,8 @@ export const zRegisteredComponent = z.object({
     id: z.uuid().nullish(),
     source: z.literal('registered'),
     equipment_id: z.uuid(),
-    optical_accessory_id: z.uuid().nullish()
+    optical_accessory_id: z.uuid().nullish(),
+    camera_role: z.enum(['imaging', 'guiding']).nullish()
 }).strict();
 
 /**
@@ -3367,6 +3541,7 @@ export const zRegisteredComponentOut = z.object({
     source: z.literal('registered'),
     equipment_id: z.uuid(),
     optical_accessory_id: z.uuid().nullish(),
+    camera_role: z.enum(['imaging', 'guiding']).nullish(),
     effective_focal_length_mm: z.number().nullish()
 }).strict();
 
@@ -3749,6 +3924,19 @@ export const zServiceHealth = z.object({
 }).strict();
 
 /**
+ * SetupAccessory
+ */
+export const zSetupAccessory = z.object({
+    kind: z.enum([
+        'focuser',
+        'off_axis_guider',
+        'filter_wheel',
+        'other'
+    ]),
+    name: z.string()
+}).strict();
+
+/**
  * SetupEquipmentChoice
  */
 export const zSetupEquipmentChoice = z.object({
@@ -3878,6 +4066,14 @@ export const zImportDefaults = z.object({
     metadata: zImageMetadata.optional(),
     equipment: zEquipmentApplication.optional(),
     notes: z.string().nullish()
+}).strict();
+
+/**
+ * SetupSoftware
+ */
+export const zSetupSoftware = z.object({
+    name: z.string(),
+    version: z.string().nullish()
 }).strict();
 
 /**
@@ -4327,6 +4523,79 @@ export const zExplicitImportRequest = z.object({
 }).strict();
 
 /**
+ * ImportPreviewGroup
+ */
+export const zImportPreviewGroup = z.object({
+    destination: z.discriminatedUnion('mode', [
+        zStandaloneDestination,
+        zNewDatasetDestination,
+        zAppendDatasetDestination
+    ]),
+    files: z.array(zConfirmedFile).min(1),
+    defaults: zImportDefaults.optional(),
+    calibration: zCalibrationPatch.optional(),
+    accept_unknown: z.boolean().optional().default(false)
+}).strict();
+
+/**
+ * ExplicitImportBatch
+ */
+export const zExplicitImportBatch = z.object({
+    scan_id: z.uuid(),
+    groups: z.array(zImportPreviewGroup).min(1),
+    request_id: z.uuid(),
+    review_token: z.string().regex(/^[a-f0-9]{64}$/)
+}).strict();
+
+/**
+ * ImageImportPreviewRequest
+ */
+export const zImageImportPreviewRequest = z.object({
+    scan_id: z.uuid(),
+    groups: z.array(zImportPreviewGroup).min(1),
+    filter_aliases: z.record(z.string(), z.string()).optional(),
+    detail_limit: z.int().gte(0).lte(200).optional().default(0),
+    detail_offset: z.int().gte(0).optional().default(0),
+    group_by: z.enum([
+        'filter_name',
+        'frame_type',
+        'binning',
+        'exposure_seconds'
+    ]).nullish()
+}).strict();
+
+/**
+ * ImportPreviewGroupOut
+ */
+export const zImportPreviewGroupOut = z.object({
+    destination: z.discriminatedUnion('mode', [
+        zStandaloneDestination,
+        zNewDatasetDestination,
+        zAppendDatasetDestination
+    ]),
+    file_count: z.int().gte(1),
+    source_bytes: z.int().gte(0),
+    defaults: z.record(z.string(), zJsonValue),
+    fields: z.record(z.string(), z.array(zImportPreviewValue)),
+    subframe_issues: z.record(z.string(), z.int()),
+    filter_channels: z.record(z.string(), z.int())
+}).strict();
+
+/**
+ * ImageImportPreviewOut
+ */
+export const zImageImportPreviewOut = z.object({
+    scan_id: z.uuid(),
+    file_count: z.int().gte(1),
+    source_bytes: z.int().gte(0),
+    groups: z.array(zImportPreviewGroupOut),
+    details: z.array(zImportPreviewFileOut),
+    detail_offset: z.int().gte(0),
+    review_token: z.string(),
+    suggested_groups: z.array(zImportGroupSuggestion).optional()
+}).strict();
+
+/**
  * ScannedCalibrationCheckRequest
  */
 export const zScannedCalibrationCheckRequest = z.object({
@@ -4453,7 +4722,8 @@ export const zFrozenInlineMember = z.object({
         zMountSnapshot
     ]),
     optical_accessory_id: z.uuid().nullish(),
-    effective_focal_length_mm: z.number().nullish()
+    effective_focal_length_mm: z.number().nullish(),
+    camera_role: z.enum(['imaging', 'guiding']).nullish()
 }).strict();
 
 /**
@@ -4470,7 +4740,8 @@ export const zFrozenRegisteredMember = z.object({
         zMountSnapshot
     ]),
     optical_accessory_id: z.uuid().nullish(),
-    effective_focal_length_mm: z.number().nullish()
+    effective_focal_length_mm: z.number().nullish(),
+    camera_role: z.enum(['imaging', 'guiding']).nullish()
 }).strict();
 
 /**
@@ -4481,7 +4752,9 @@ export const zFrozenEquipmentSetup = z.object({
     revision: z.int().gte(1),
     name: z.string(),
     notes: z.string().nullable(),
-    components: z.array(z.union([zFrozenRegisteredMember, zFrozenInlineMember]))
+    components: z.array(z.union([zFrozenRegisteredMember, zFrozenInlineMember])),
+    accessories: z.array(zSetupAccessory).optional(),
+    software: z.array(zSetupSoftware).optional()
 }).strict();
 
 /**
@@ -4711,6 +4984,27 @@ export const zTelescopeCreate = z.object({
 }).strict();
 
 /**
+ * EquipmentBatchCreate
+ */
+export const zEquipmentBatchCreate = z.object({
+    action: z.literal('create'),
+    device: z.discriminatedUnion('kind', [
+        zCameraCreate,
+        zFilterCreate,
+        zTelescopeCreate,
+        zMountCreate
+    ])
+}).strict();
+
+/**
+ * EquipmentRegistrationBatch
+ */
+export const zEquipmentRegistrationBatch = z.object({
+    request_id: z.uuid(),
+    items: z.array(z.union([zEquipmentBatchCreate, zEquipmentBatchReuse])).min(1).max(200)
+}).strict();
+
+/**
  * InlineComponent
  */
 export const zInlineComponent = z.object({
@@ -4722,7 +5016,8 @@ export const zInlineComponent = z.object({
         zTelescopeCreate,
         zMountCreate
     ]),
-    optical_accessory_id: z.uuid().nullish()
+    optical_accessory_id: z.uuid().nullish(),
+    camera_role: z.enum(['imaging', 'guiding']).nullish()
 }).strict();
 
 /**
@@ -4731,7 +5026,9 @@ export const zInlineComponent = z.object({
 export const zEquipmentSetupCreate = z.object({
     name: z.string(),
     components: z.array(z.union([zRegisteredComponent, zInlineComponent])).optional(),
-    notes: z.string().nullish()
+    notes: z.string().nullish(),
+    accessories: z.array(zSetupAccessory).optional(),
+    software: z.array(zSetupSoftware).optional()
 }).strict();
 
 /**
@@ -4742,6 +5039,8 @@ export const zEquipmentSetupPatch = z.object({
     name: z.string().nullish(),
     components: z.array(z.union([zRegisteredComponent, zInlineComponent])).nullish(),
     notes: z.string().nullish(),
+    accessories: z.array(zSetupAccessory).nullish(),
+    software: z.array(zSetupSoftware).nullish(),
     status: z.enum(['active', 'archived']).nullish()
 }).strict();
 
@@ -4758,6 +5057,7 @@ export const zInlineComponentOut = z.object({
         zMountCreate
     ]),
     optical_accessory_id: z.uuid().nullish(),
+    camera_role: z.enum(['imaging', 'guiding']).nullish(),
     effective_focal_length_mm: z.number().nullish()
 }).strict();
 
@@ -4768,6 +5068,8 @@ export const zEquipmentSetupOut = z.object({
     name: z.string(),
     components: z.array(z.union([zRegisteredComponentOut, zInlineComponentOut])),
     notes: z.string().nullish(),
+    accessories: z.array(zSetupAccessory).optional(),
+    software: z.array(zSetupSoftware).optional(),
     id: z.uuid(),
     status: z.enum(['active', 'archived']),
     revision: z.int(),
@@ -4814,6 +5116,33 @@ export const zEquipmentPage = z.object({
         zTelescopeOut,
         zMountOut
     ]))
+}).strict();
+
+/**
+ * EquipmentRegistrationItem
+ */
+export const zEquipmentRegistrationItem = z.object({
+    index: z.int().gte(0),
+    status: z.enum([
+        'created',
+        'reused',
+        'failed'
+    ]),
+    equipment: z.discriminatedUnion('kind', [
+        zCameraOut,
+        zFilterOut,
+        zTelescopeOut,
+        zMountOut
+    ]).nullish(),
+    error: zErrorDetail.nullish()
+}).strict();
+
+/**
+ * EquipmentRegistrationReceipt
+ */
+export const zEquipmentRegistrationReceipt = z.object({
+    request_id: z.uuid(),
+    items: z.array(zEquipmentRegistrationItem)
 }).strict();
 
 /**
@@ -5671,6 +6000,20 @@ export const zCheckImageCalibrationBody = zCalibrationCheckRequest;
  */
 export const zCheckImageCalibrationResponse = zCalibrationCheckPage;
 
+export const zPlanDatasetCalibrationBody = zDatasetCalibrationPlanRequest;
+
+/**
+ * Successful Response
+ */
+export const zPlanDatasetCalibrationResponse = zDatasetCalibrationPlan;
+
+export const zBindDatasetCalibrationBatchBody = zDatasetCalibrationBatch;
+
+/**
+ * Successful Response
+ */
+export const zBindDatasetCalibrationBatchResponse = zImageOperationOut;
+
 export const zCheckImportCalibrationBody = zScannedCalibrationCheckRequest;
 
 /**
@@ -5700,6 +6043,10 @@ export const zUpdateImageCalibrationResponse = zImageOperationOut;
 
 export const zGetDatasetCalibrationPath = z.object({
     dataset_id: z.uuid()
+});
+
+export const zGetDatasetCalibrationQuery = z.object({
+    summary_only: z.boolean().optional().default(false)
 });
 
 /**
@@ -6059,7 +6406,13 @@ export const zInspectionEntriesApiV1ImportInspectionsScanIdEntriesGetResponse = 
     zInspectionPage
 ]);
 
-export const zSubmitApiV1ImportBatchesPostBody = zImportBatchSubmit;
+/**
+ * Body
+ */
+export const zSubmitApiV1ImportBatchesPostBody = z.union([
+    zImportBatchSubmit,
+    zExplicitImportBatch
+]);
 
 /**
  * Successful Response
@@ -6239,6 +6592,13 @@ export const zLibraryTrashDeleteApiV1LibraryTrashDeletePostBody = zLibraryTrashD
  */
 export const zLibraryTrashDeleteApiV1LibraryTrashDeletePostResponse = zLibraryTrashDeleteOut;
 
+export const zPreviewImageImportBody = zImageImportPreviewRequest;
+
+/**
+ * Successful Response
+ */
+export const zPreviewImageImportResponse = zImageImportPreviewOut;
+
 /**
  * Body
  */
@@ -6270,6 +6630,10 @@ export const zRetryImageImportPublicationResponse = zImageImportReceipt;
 
 export const zGetImageImportRequestPath = z.object({
     request_id: z.uuid()
+});
+
+export const zGetImageImportRequestQuery = z.object({
+    summary_only: z.boolean().optional().default(false)
 });
 
 /**
@@ -6788,6 +7152,22 @@ export const zCreateEquipmentApiV1EquipmentPostResponse = z.discriminatedUnion('
     zTelescopeOut,
     zMountOut
 ]);
+
+export const zRegisterEquipmentBatchBody = zEquipmentRegistrationBatch;
+
+/**
+ * Successful Response
+ */
+export const zRegisterEquipmentBatchResponse = zEquipmentRegistrationReceipt;
+
+export const zGetEquipmentRegistrationPath = z.object({
+    request_id: z.uuid()
+});
+
+/**
+ * Successful Response
+ */
+export const zGetEquipmentRegistrationResponse = zEquipmentRegistrationReceipt;
 
 export const zGetEquipmentApiV1EquipmentEquipmentIdGetPath = z.object({
     equipment_id: z.uuid()

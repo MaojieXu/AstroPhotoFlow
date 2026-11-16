@@ -6,6 +6,8 @@
 
 ## 安装并打开
 
+在 MCP 客户端中将命令设为 `uvx`，参数设为 `--python 3.12.15 --from <本地 wheel 绝对路径> apf mcp --auto-start`。带空格的路径在客户端参数数组中仍是一个参数。首次连接会准备 CPU 依赖，并启动 `~/.astrophotoflow` 下的工作台。可用 `--workspace <路径>` 指定其他目录。向 Agent 查询 `workbench_status`，然后打开返回的网页地址。关闭 MCP 客户端后，工作台继续运行。要停止工作台，可用相同的 `uvx` 前缀运行 `apf stop --workspace ~/.astrophotoflow`。
+
 使用实际取得的开发 wheel 替换示例路径：
 
 ```powershell
@@ -21,6 +23,7 @@ py -3.12 -m venv .apf-env
 
 - 画布常驻；侧栏依次提供节点库、素材库、项目、工作流与软件包。
 - 侧栏可以收起和调宽；素材库工具栏提供导入与设备管理入口，侧栏的设置按钮打开设置。
+- 用 `apf workspace language --workspace <路径> --language zh` 切换语言；英文用 `en`。MCP 启动可传 `--language`，会话内可调用 `workbench_language`。刷新已打开的网页以应用更改。
 
 ## 导入素材
 

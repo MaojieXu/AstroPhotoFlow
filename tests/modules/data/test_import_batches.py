@@ -1,6 +1,7 @@
 import astrophotoflow.modules.data.imports.stages as owner_stages
 import astrophotoflow.modules.data.imports.enumeration as owner_enumeration
 from uuid import uuid4
+from pathlib import Path
 import numpy as np
 import pytest
 from astropy.io import fits
@@ -56,6 +57,60 @@ def test_recursive_inspection_is_non_ingesting_header_first_and_paged(environmen
     with db.read_session() as session:
         assert session.scalar(select(func.count()).select_from(Asset)) == 0
         assert session.scalar(select(func.count()).select_from(AssetTask)) == 0
+
+
+def test_preview_and_submit_exact_groups_with_independent_masters(environment):
+    source, client, database = environment
+    for name, frame, label in (
+        ('first.fits', 'LIGHT', 'R'), ('second.fits', 'LIGHT', 'Red'),
+        ('dark.fits', 'Master Dark', ''), ('flat.fits', 'Master Flat', 'Red'),
+    ):
+        write_fits(source / name, frame=frame, filt=label)
+    scan = client.post('/api/v1/import-inspections', headers=AUTH, json={
+        'paths': [str(source)], 'file_facts_only': True,
+    }).json()
+    items = client.get(f"/api/v1/import-inspections/{scan['scan_id']}/entries?file_facts_only=true", headers=AUTH).json()['items']
+    by_name = {Path(item['path']).name: {'file_id': item['file_id']} for item in items}
+    groups = [
+        {'destination': {'mode': 'standalone'}, 'files': [by_name['dark.fits'], by_name['flat.fits']]},
+        {'destination': {'mode': 'new_dataset', 'name': 'Red group'},
+         'files': [by_name['second.fits'], by_name['first.fits']]},
+    ]
+    body = {'scan_id': scan['scan_id'], 'request_id': str(uuid4()), 'groups': groups}
+    preview_body = {'scan_id': scan['scan_id'], 'groups': groups, 'filter_aliases': {'Red': 'R'},
+                    'group_by': 'filter_name', 'detail_limit': 4}
+    preview = client.post('/api/v1/imports/preflight', headers=AUTH, json=preview_body)
+    assert preview.status_code == 200, preview.text
+    review = preview.json()
+    assert review['file_count'] == 4
+    assert review['source_bytes'] == sum(path.stat().st_size for path in source.glob('*.fits'))
+    assert review['groups'][1]['filter_channels'] == {'R': 2}
+    assert review['groups'][1]['subframe_issues'] == {'unknown': 2}
+    assert review['details'][2]['values']['gain'] == {'value': 0, 'source': 'header'}
+    assert [item['files'] for item in review['suggested_groups'] if item['group_index'] == 1] == [
+        [item['file_id'] for item in groups[1]['files']],
+    ]
+    body['review_token'] = review['review_token']
+    rejected = client.post('/api/v1/import-batches', headers=AUTH, json=body)
+    assert rejected.status_code == 422, rejected.text
+    with database.read_session() as session:
+        assert session.scalar(select(func.count()).select_from(AssetTask)) == 0
+
+    groups[1]['defaults'] = {'metadata': {'classification': {'frame_class': 'subframe'}}}
+    assert client.post('/api/v1/import-batches', headers=AUTH, json=body).status_code == 409
+    body['review_token'] = client.post('/api/v1/imports/preflight', headers=AUTH, json=preview_body).json()['review_token']
+    accepted = client.post('/api/v1/import-batches', headers=AUTH, json=body)
+    assert accepted.status_code == 202, accepted.text
+    receipt = client.get(f"/api/v1/imports/requests/{body['request_id']}", headers=AUTH).json()
+    assert receipt['state'] == 'completed', receipt
+    assert [group['originals']['available'] for group in receipt['groups']] == [2, 2]
+    masters = receipt['groups'][0]
+    details = client.get(f"/api/v1/imports/requests/{masters['request_id']}", headers=AUTH).json()
+    with database.read_session() as session:
+        rows = [session.get(Asset, item['asset_id']) for item in details['items']]
+        assert [(row.frame_class, row.frame_type) for row in rows] == [('masterframe', 'dark'), ('masterframe', 'flat')]
+    replay = client.post('/api/v1/import-batches', headers=AUTH, json=body)
+    assert replay.json() == receipt
 
 def test_submit_groups_once_preserves_order_values_and_project_versions(environment):
     source, client, db = environment

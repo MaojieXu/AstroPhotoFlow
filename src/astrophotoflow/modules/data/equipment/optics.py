@@ -30,13 +30,24 @@ def resolve_optics(kind: str, specs: dict, accessory_id: str | None) -> dict:
     return {'optical_accessory': accessory, 'effective_focal_length_mm': focal}
 
 def validate_setup_members(session: Session, setup: EquipmentSetup) -> None:
-    counts = {'camera': 0, 'telescope': 0, 'mount': 0}
+    counts = {'imaging': 0, 'guiding': 0, 'telescope': 0, 'mount': 0}
+    cameras = set()
     for member in setup.members:
         kind, _ = member_equipment(session, member)
+        if member.camera_role is not None and kind != 'camera':
+            raise invalid_reference('Camera roles apply only to camera members.', message_key='setup_camera_role_requires_camera')
+        if kind == 'camera':
+            if member.equipment_id is not None:
+                if member.equipment_id in cameras:
+                    raise invalid_reference('Use distinct registered cameras for the two roles.',
+                                            message_key='setup_camera_roles_distinct')
+                cameras.add(member.equipment_id)
+            kind = member.camera_role or 'imaging'
         if kind in counts:
             counts[kind] += 1
     if any((count > 1 for count in counts.values())):
-        raise invalid_reference('A setup may contain at most one camera, one telescope and one mount, including registered and inline equipment.')
+        raise invalid_reference('A setup may contain at most one imaging camera, one guide camera, one telescope and one mount.',
+                                message_key='setup_hardware_role_limit')
 
 def validate_setup_optics(session: Session, setup: EquipmentSetup) -> None:
     validate_setup_members(session, setup)

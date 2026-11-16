@@ -69,6 +69,45 @@ class DatasetCalibrationUpdate(StrictModel):
     changes: CalibrationPatch
     accept_unknown: bool = False
 
+class DatasetCalibrationSelection(StrictModel):
+    dataset_id: UuidInput
+    expected_revision: Revision
+    changes: CalibrationPatch
+    member_token: str = Field(pattern='^[a-f0-9]{64}$')
+    target_revisions: dict[UuidInput, Revision] = Field(default_factory=dict)
+    accept_unknown: bool = False
+
+    @model_validator(mode='after')
+    def exact_targets(self):
+        choices = self.changes.model_dump()
+        ids = {choice['target']['id'] for choice in choices.values() if choice['mode'] == 'target'}
+        if ids != set(self.target_revisions):
+            raise ValueError('Provide the current revision of every proposed Master asset.')
+        return self
+
+class DatasetCalibrationBatch(StrictModel):
+    request_id: UuidInput
+    groups: list[DatasetCalibrationSelection] = Field(min_length=1, max_length=25)
+
+    @field_validator('groups')
+    @classmethod
+    def unique_groups(cls, value):
+        if len({group.dataset_id for group in value}) != len(value):
+            raise ValueError('Specify each dataset at most once.')
+        return value
+
+class DatasetCalibrationPlanRequest(StrictModel):
+    dataset_ids: list[UuidInput] = Field(min_length=1, max_length=25)
+    slots: list[CalibrationSlot] = Field(default_factory=lambda: ['dark', 'flat'], min_length=1, max_length=4)
+    candidate_limit: int = Field(default=5, ge=1, le=20)
+    search_text: str | None = None
+
+    @model_validator(mode='after')
+    def unique_selection(self):
+        if len(set(self.dataset_ids)) != len(self.dataset_ids) or len(set(self.slots)) != len(self.slots):
+            raise ValueError('Choose distinct datasets and slots.')
+        return self
+
 class DatasetMemberInput(StrictModel):
     asset_id: UuidInput
 
@@ -124,7 +163,7 @@ class CalibrationSlotDetail(StrictModel):
     source: Literal['standalone', 'dataset']
     status: Literal['unconfigured', 'disabled', 'target', 'not_applicable']
     target_detail: CalibrationTargetDetail | None = None
-    check_state: Literal['not_checked'] = 'not_checked'
+    check_state: Literal['not_checked', 'compatible', 'warning', 'unknown', 'conflict'] = 'not_checked'
 
 class ImageCalibrationOut(StrictModel):
     diagnostics: list[JsonObject] = Field(default_factory=list)
@@ -140,6 +179,7 @@ class DatasetCalibrationOut(StrictModel):
     revision: Revision
     calibration: dict[CalibrationSlot, CalibrationChoice]
     slots: dict[CalibrationSlot, CalibrationSlotDetail]
+    issue_summary: list['CalibrationIssueSummary'] = Field(default_factory=list)
 CalibrationCheckState = Literal['compatible', 'warning', 'unknown', 'conflict']
 
 class CalibrationCheckItem(StrictModel):
@@ -158,6 +198,14 @@ class CalibrationCheckItem(StrictModel):
     target_availability: Literal['available', 'missing', 'changed', 'unknown', 'mixed'] = 'unknown'
     applicable: bool = False
 
+class CalibrationIssueSummary(StrictModel):
+    master_id: UuidInput
+    slot: CalibrationSlot
+    field: str
+    code: str
+    severity: Literal['conflict', 'unknown', 'warning']
+    affected_files: int = Field(ge=1)
+
 class CalibrationCheckPage(PageMetadata):
     state: CalibrationCheckState
     checked_bindings: int = Field(ge=0)
@@ -166,6 +214,34 @@ class CalibrationCheckPage(PageMetadata):
     warning_count: int = Field(default=0, ge=0)
     master_required_count: int = Field(ge=0)
     items: list[CalibrationCheckItem]
+    issue_summary: list[CalibrationIssueSummary] = Field(default_factory=list)
+
+class CalibrationPlanCandidate(StrictModel):
+    target: CalibrationTarget
+    name: str
+    revision: Revision | None = None
+    state: CalibrationCheckState
+    affected_files: int = Field(ge=0)
+    requires_unknown_confirmation: bool
+    issue_summary: list[CalibrationIssueSummary]
+    matches: list[JsonObject]
+
+class CalibrationPlanSlot(StrictModel):
+    slot: CalibrationSlot
+    considered: int = Field(ge=0)
+    total: int = Field(ge=0)
+    candidates: list[CalibrationPlanCandidate]
+
+class CalibrationPlanGroup(StrictModel):
+    dataset_id: UuidInput
+    revision: Revision
+    name: str
+    member_count: int = Field(ge=0)
+    member_token: str
+    slots: list[CalibrationPlanSlot]
+
+class DatasetCalibrationPlan(StrictModel):
+    groups: list[CalibrationPlanGroup]
 
 class CalibrationCandidate(StrictModel):
     target: CalibrationTarget

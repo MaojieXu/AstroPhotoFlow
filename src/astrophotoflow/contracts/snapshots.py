@@ -5,6 +5,7 @@ from astrophotoflow.contracts.calibration_status import CalibrationStatus
 from astrophotoflow.contracts.common import JsonObject, SnapshotModel, UuidInput
 from astrophotoflow.contracts.equipment import EquipmentSnapshot, EquipmentSnapshots
 from astrophotoflow.contracts.metadata import AssetClassification, AssetParametersPatch, CaptureValueSource
+from astrophotoflow.contracts.setups import CameraRole, SetupAccessory, SetupSoftware
 
 class FrozenEquipmentSelection(SnapshotModel):
     camera: UuidInput | None = None
@@ -19,6 +20,7 @@ class FrozenRegisteredMember(SnapshotModel):
     equipment: EquipmentSnapshot
     optical_accessory_id: UuidInput | None = None
     effective_focal_length_mm: float | None = None
+    camera_role: CameraRole | None = None
 
 class FrozenInlineMember(SnapshotModel):
     id: UuidInput
@@ -26,6 +28,7 @@ class FrozenInlineMember(SnapshotModel):
     equipment: EquipmentSnapshot
     optical_accessory_id: UuidInput | None = None
     effective_focal_length_mm: float | None = None
+    camera_role: CameraRole | None = None
 FrozenSetupMember = Annotated[FrozenRegisteredMember | FrozenInlineMember, Field(discriminator='source')]
 
 class FrozenEquipmentSetup(SnapshotModel):
@@ -34,6 +37,8 @@ class FrozenEquipmentSetup(SnapshotModel):
     name: str
     notes: str | None
     components: list[FrozenSetupMember]
+    accessories: list[SetupAccessory] = Field(default_factory=list)
+    software: list[SetupSoftware] = Field(default_factory=list)
 
 class ImportDefaultsSnapshot(SnapshotModel):
     parameters: AssetParametersPatch = Field(default_factory=AssetParametersPatch)

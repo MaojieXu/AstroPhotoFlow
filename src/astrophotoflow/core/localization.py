@@ -5,25 +5,41 @@ from pathlib import Path
 
 from astrophotoflow.contracts.common import ErrorDetail
 from astrophotoflow.contracts.localization import Locale
-from astrophotoflow.core.config import ConfigurationError
+from astrophotoflow.core.config import ConfigurationError, write_configuration_file
 from astrophotoflow.core.errors import ApiError
+
+_LOCALE_SETTING = 'Comfy.Locale'
 
 
 def normalize_locale(value: str | None) -> Locale:
     return 'zh' if value and value.lower().split('-')[0] == 'zh' else 'en'
 
 
-def workspace_locale(workspace: Path) -> Locale:
-    path = workspace / 'comfyui-user/default/comfy.settings.json'
+def _native_settings(path: Path) -> dict:
     try:
         raw = json.loads(path.read_text(encoding='utf-8'))
     except FileNotFoundError:
-        return 'en'
+        return {}
     except (OSError, ValueError) as exc:
         raise ConfigurationError('Cannot read the workspace language setting.') from exc
-    if not isinstance(raw, dict) or ('Comfy.Locale' in raw and not isinstance(raw['Comfy.Locale'], str)):
+    if not isinstance(raw, dict) or (_LOCALE_SETTING in raw and not isinstance(raw[_LOCALE_SETTING], str)):
         raise ConfigurationError('The workspace language setting is invalid.')
-    return normalize_locale(raw.get('Comfy.Locale'))
+    return raw
+
+
+def workspace_locale(workspace: Path) -> Locale:
+    path = workspace / 'comfyui-user/default/comfy.settings.json'
+    return normalize_locale(_native_settings(path).get(_LOCALE_SETTING))
+
+
+def write_stopped_workspace_locale(workspace: Path, language: Locale) -> None:
+    """Preserve other native settings. Caller must exclude a running native host."""
+    path = workspace / 'comfyui-user/default/comfy.settings.json'
+    settings = _native_settings(path)
+    settings[_LOCALE_SETTING] = language
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Native ComfyUI reads this file with its process default encoding.
+    write_configuration_file(path, json.dumps(settings, ensure_ascii=True, indent=4) + '\n')
 
 
 @lru_cache(maxsize=1)

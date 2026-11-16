@@ -74,6 +74,15 @@ class WorkbenchResult(StrictModel):
     blockers: list[str]
     log_path: str | None
 
+class WorkbenchServiceObservation(StrictModel):
+    role: Literal['asset-service', 'comfyui']
+    url: str | None = None
+    process: Literal['running', 'unconfirmed', 'exited_or_replaced', 'not_managed']
+    recorded_pid: int | None = None
+    health: Literal['ready', 'unready', 'not_checked'] = 'not_checked'
+    port: Literal['managed', 'available', 'occupied_unverified', 'not_checked'] = 'not_checked'
+    log_path: str
+
 class WorkbenchState(StrictModel):
     workspace: str
     config_path: str
@@ -86,6 +95,8 @@ class WorkbenchState(StrictModel):
     versions: dict[str, str]
     reason: str | None
     recent: WorkbenchResult | None
+    services: list[WorkbenchServiceObservation] = Field(default_factory=list)
+    next_step: str | None = None
 
 class MaintenanceAction(StrictModel):
     action: Literal['enter', 'release']

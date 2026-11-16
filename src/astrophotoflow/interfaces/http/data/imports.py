@@ -10,7 +10,10 @@ import astrophotoflow.interfaces.http.dependencies as deps
 import astrophotoflow.modules.data.public as data
 from astrophotoflow.contracts.common import StrictModel, UuidInput
 from astrophotoflow.contracts.image_calibration import ImageOperationOut
-from astrophotoflow.contracts.image_imports import ExplicitImportRequest, ImageImportReceipt, ImagePublicationRetry
+from astrophotoflow.contracts.image_imports import (
+    ExplicitImportRequest, ImageImportPreviewOut, ImageImportPreviewRequest, ImageImportReceipt, ImagePublicationRetry,
+)
+from astrophotoflow.contracts.image_management import AssetRevisionRef
 from astrophotoflow.contracts.import_batches import BatchOut
 from astrophotoflow.contracts.imports import (
     AssetTaskOut,
@@ -33,14 +36,22 @@ from astrophotoflow.interfaces.http.dependencies import ERROR_RESPONSES
 
 class PublicationRetryBody(StrictModel):
     request_id: UuidInput
-    expected_revision: int = Field(ge=1)
+    expected_revision: int | None = Field(default=None, ge=1)
+    confirm_subframes: list[AssetRevisionRef] = Field(default_factory=list)
 
 
 class ImageWaitBody(StrictModel):
     wait_seconds: float = Field(default=20, ge=0, le=20, allow_inf_nan=False)
+    summary_only: bool = False
 
 
 router = APIRouter(prefix="/api/v1", responses=ERROR_RESPONSES)
+
+
+@router.post("/imports/preflight", dependencies=[Depends(deps.authenticate)], operation_id="previewImageImport")
+def preview_image_import(body: ImageImportPreviewRequest, request: Request, session: deps.ReadSession) -> ImageImportPreviewOut:
+    result = data.preview_image_import(session, request.app.state.settings, body)
+    return ImageImportPreviewOut.model_validate(result, strict=False)
 
 
 @router.post(
@@ -86,9 +97,9 @@ def retry_publication(task_id: UUID, body: PublicationRetryBody, session: deps.W
     return ImageImportReceipt.model_validate(data.retry_image_publication(session, task_id, command), strict=False)
 
 
-def _request_status(session, request_id):
+def _request_status(session, request_id, *, summary_only=False):
     try:
-        return data.get_image_import(session, request_id)
+        return data.get_image_import(session, request_id, summary_only=summary_only)
     except ApiError as exc:
         if exc.status_code != 404:
             raise
@@ -101,8 +112,8 @@ def _request_status(session, request_id):
     response_model=ImageImportReceipt | BatchOut | AssetTaskOut,
     operation_id="getImageImportRequest",
 )
-def get_request(request_id: UUID, session: deps.ReadSession):
-    result = _request_status(session, request_id)
+def get_request(request_id: UUID, session: deps.ReadSession, summary_only: bool = False):
+    result = _request_status(session, request_id, summary_only=summary_only)
     return ImageImportReceipt.model_validate(result, strict=False) if isinstance(result, dict) else result
 
 
@@ -116,7 +127,7 @@ def wait_request(request_id: UUID, body: ImageWaitBody, request: Request):
     deadline = time.monotonic() + body.wait_seconds
     while True:
         with request.app.state.database.read_session() as session:
-            result = _request_status(session, request_id)
+            result = _request_status(session, request_id, summary_only=body.summary_only)
             value = result.model_dump(mode="json") if hasattr(result, "model_dump") else result
         if value.get("state") != "running" or time.monotonic() >= deadline:
             return (

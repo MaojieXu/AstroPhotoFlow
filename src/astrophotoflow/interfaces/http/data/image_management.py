@@ -9,7 +9,10 @@ from astrophotoflow.contracts.image_calibration import (
     CalibrationCheckPage,
     CalibrationCheckRequest,
     CalibrationSearchRequest,
+    DatasetCalibrationBatch,
     DatasetCalibrationOut,
+    DatasetCalibrationPlan,
+    DatasetCalibrationPlanRequest,
     DatasetCalibrationUpdate,
     ImageCalibrationOut,
     ImageCalibrationUpdate,
@@ -77,6 +80,17 @@ def calibration_check(body: CalibrationCheckRequest, session: deps.ReadSession):
     return CalibrationCheckPage.model_validate(data.check_image_calibration(session, body), strict=False)
 
 
+@router.post("/calibration/dataset-plan", operation_id="planDatasetCalibration")
+def calibration_plan(body: DatasetCalibrationPlanRequest, session: deps.ReadSession) -> DatasetCalibrationPlan:
+    return DatasetCalibrationPlan.model_validate(data.plan_dataset_calibration(session, body), strict=False)
+
+
+@router.post("/calibration/dataset-bindings", operation_id="bindDatasetCalibrationBatch")
+def calibration_bindings(body: DatasetCalibrationBatch, request: Request, session: deps.WriteSession) -> ImageOperationOut:
+    result = data.bind_dataset_calibration_batch(session, request.app.state.settings, body)
+    return ImageOperationOut.model_validate(result, strict=False)
+
+
 @router.post("/calibration/import-check", response_model=ScannedCalibrationCheckPage, operation_id="checkImportCalibration")
 def calibration_import_check(body: ScannedCalibrationCheckRequest, request: Request, session: deps.ReadSession):
     return ScannedCalibrationCheckPage.model_validate(
@@ -95,8 +109,8 @@ def update_image_calibration(asset_id: UUID, body: ImageCalibrationUpdate, sessi
 
 
 @router.get("/datasets/{dataset_id}/calibration", response_model=DatasetCalibrationOut, operation_id="getDatasetCalibration")
-def dataset_calibration(dataset_id: UUID, session: deps.ReadSession):
-    return DatasetCalibrationOut.model_validate(data.get_image_dataset_calibration(session, dataset_id), strict=False)
+def dataset_calibration(dataset_id: UUID, session: deps.ReadSession, summary_only: bool = False):
+    return DatasetCalibrationOut.model_validate(data.get_image_dataset_calibration(session, dataset_id, summary_only=summary_only), strict=False)
 
 
 @router.post("/datasets/{dataset_id}/calibration", response_model=ImageOperationOut, operation_id="updateDatasetCalibration")

@@ -7,7 +7,7 @@ Releases are development versions only, `X.Y.Z-dev.N`, with the sole version sou
 ## Version numbers
 
 - The version is read only from `project.version` in `pyproject.toml`; packaging and metadata both use that field.
-- Only `X.Y.Z-dev.N` development versions are released, with `N` increasing; no separate version numbers are introduced in docs or scripts.
+- Only `X.Y.Z-dev.N` development versions are released, with `N` increasing. Python package metadata uses the canonical spelling `X.Y.Z.devN`.
 - `main` only receives release pull requests from `dev`; merging into the main branch and tagging require separate user authorization.
 
 ## Build

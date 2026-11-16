@@ -28,7 +28,7 @@ The asset library holds the science files users import and their traceable metad
 
 - Equipment kinds are camera, telescope, filter and mount; the library holds "my equipment" and "equipment setups", with no separate shooting preset.
 - A setup is an optional shortcut, not an import prerequisite; import can select devices directly, or select a setup and then state the filters and accessories actually used, without guessing from multiple filters.
-- A setup contains at most one camera, one telescope and one mount, and may contain several filters with the full list; members filled in inline are not registered to the equipment library automatically; each use selects one setup or none.
+- A setup can contain one imaging camera, one guide camera, one telescope, one mount and multiple filters, plus accessories such as a focuser, off-axis guider or filter wheel and the software used. Only the imaging camera can apply to capture metadata. Inline members are not registered automatically.
 - A telescope keeps an optical accessory list whose entries have only a name and a positive multiplier; effective focal length equals native focal length times the selected accessory multiplier, and historical snapshots do not follow later accessory edits.
 - A camera keeps only pixel size and pixel arrangement, which expresses mono or a concrete array; unspecified is not the same as mono.
 - A filter records its actual name, a free-text Channel and an optional bandwidth; the web app offers no channel options, unknown channels are not guessed, and wavelength or bandwidth is never invented from labels.

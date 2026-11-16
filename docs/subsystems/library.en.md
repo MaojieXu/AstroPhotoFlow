@@ -22,7 +22,7 @@ Asset, dataset, project reference, equipment, calibration, checked result and tr
 ## Equipment and setups
 
 - Devices are cameras, telescopes, filters and mounts; optical accessories are maintained inside a telescope rather than as a device category.
-- A setup holds at most one camera, telescope and mount plus several filters; inline members are not registered automatically, and a setup is only a selection shortcut, not an import prerequisite.
+- Equipment batch registration reports creation, reuse or failure in input order and can be queried by request ID. Reuse requires an explicit device and revision. Devices with the same name or channel retain their own identities.
 - Import acceptance freezes equipment details into an import snapshot; editing or deleting equipment does not rewrite snapshots, and permanent deletion only clears the foreign key.
 - Exposure, gain, offset and measured temperature belong to the image, come from headers or explicit user confirmation, and are not overwritten by an equipment association.
 
@@ -33,6 +33,7 @@ Asset, dataset, project reference, equipment, calibration, checked result and tr
 - A master light is a light frame; the calibration library and the light view are independent, and frames of unknown use remain reachable from all assets.
 - Light accepts dark, flat and bias, flat accepts bias and dark flat, and dark and dark-flat accept bias.
 - Calibration changes update the current dataset and increase revision. Appending checks the current bindings and returns capture differences as warnings. Started calls retain their original input snapshots.
+- A multi-dataset plan compares Master candidates and aggregates evidence by Master and field. Member details are paginated. Batch binding checks dataset, member and Master revisions and reports each group separately. Unknowns require confirmation and conflicts prevent saving.
 - The dataset exposure summary adds up only subframe `exposure_seconds`, without integration time or masters, and separates known from unknown counts.
 
 ## Results and exports
@@ -56,4 +57,4 @@ Asset, dataset, project reference, equipment, calibration, checked result and tr
 
 ## Tests
 
-`tests/modules/data/`. See [testing](../testing.en.md) for the real-material suite and commands.
+`tests/modules/data/`. See [testing](../testing.en.md) for commands.

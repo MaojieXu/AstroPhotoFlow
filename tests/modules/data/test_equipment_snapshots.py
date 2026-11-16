@@ -34,6 +34,50 @@ def checked(response, status=200):
 def equipment(client):
     return checked(client.post('/api/v1/equipment', headers=AUTH, json={'kind': 'camera', 'name': 'At acceptance', 'model': 'Camera model', 'notes': 'Original equipment notes', 'specs': {'pixel_size_um': 3.76}}), 201)
 
+
+def test_mixed_registration_receipt_and_two_camera_setup_snapshot(service):
+    from uuid import uuid4
+    from astrophotoflow.contracts.image_management import EquipmentApplication
+    from astrophotoflow.modules.data.assets.image_metadata import freeze_equipment_application
+
+    client, app, _, _ = service
+    main = equipment(client)
+    request_id = str(uuid4())
+    request = {'request_id': request_id, 'items': [
+        {'action': 'create', 'device': {'kind': 'camera', 'name': main['name']}},
+        {'action': 'reuse', 'equipment_id': main['id'], 'expected_revision': main['revision']},
+        {'action': 'create', 'device': {'kind': 'filter', 'name': 'Clear'}},
+        {'action': 'create', 'device': {'kind': 'mount', 'name': 'Mount'}},
+        {'action': 'create', 'device': {'kind': 'telescope', 'name': 'Telescope'}},
+        {'action': 'reuse', 'equipment_id': str(uuid4()), 'expected_revision': 1},
+    ]}
+    receipt = checked(client.post('/api/v1/equipment/registrations', headers=AUTH, json=request))
+    assert [item['status'] for item in receipt['items']] == ['created', 'reused', 'created', 'created', 'created', 'failed']
+    guide = receipt['items'][0]['equipment']
+    assert guide['name'] == main['name'] and guide['id'] != main['id']
+    assert receipt['items'][5]['error']['code'] == 'RESOURCE_NOT_FOUND'
+    assert checked(client.get(f'/api/v1/equipment/registrations/{request_id}', headers=AUTH)) == receipt
+    assert checked(client.post('/api/v1/equipment/registrations', headers=AUTH, json=request)) == receipt
+    request['items'].pop()
+    assert client.post('/api/v1/equipment/registrations', headers=AUTH, json=request).status_code == 409
+
+    setup = checked(client.post('/api/v1/equipment-setups', headers=AUTH, json={
+        'name': 'Double camera rig',
+        'components': [{'source': 'registered', 'equipment_id': guide['id'], 'camera_role': 'guiding'},
+                       {'source': 'registered', 'equipment_id': main['id'], 'camera_role': 'imaging'}],
+        'accessories': [{'kind': 'off_axis_guider', 'name': 'OAG'}],
+        'software': [{'name': 'Guiding software', 'version': '2'}],
+    }), 201)
+    application = EquipmentApplication.model_validate({
+        'choice': {'source': 'setup', 'setup_id': setup['id'], 'expected_revision': setup['revision']}, 'fields': ['camera'],
+    })
+    with app.state.database.read_session() as session:
+        snapshot = freeze_equipment_application(session, application)
+    assert snapshot['parameters']['camera_id'] == main['id']
+    assert snapshot['equipment_setup']['components'][0]['camera_role'] == 'guiding'
+    assert snapshot['equipment_setup']['accessories'] == setup['accessories']
+    assert snapshot['equipment_setup']['software'] == setup['software']
+
 def selection(row):
     return {'items': [{'entry_type': 'equipment', 'id': row['id'], 'revision': row['revision']}]}
 

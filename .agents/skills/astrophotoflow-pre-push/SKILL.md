@@ -1,6 +1,6 @@
 ---
 name: astrophotoflow-pre-push
-description: 提交、集成、推送或发发布 PR 前使用，按改动范围运行检查并记录结果。
+description: 验证与提交前检查：提交、集成、推送或发发布 PR 前，按改动范围运行测试、类型检查、边界与文档门禁，并记录结果。
 ---
 
 # 提交前检查

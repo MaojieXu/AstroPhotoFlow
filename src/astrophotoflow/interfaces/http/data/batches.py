@@ -5,13 +5,14 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Request
 
 import astrophotoflow.interfaces.http.dependencies as deps
 import astrophotoflow.modules.data.public as data
+from astrophotoflow.contracts.image_imports import ExplicitImportBatch
 from astrophotoflow.contracts.import_batches import BatchOut, ImportBatchProjectRetry, ImportBatchSubmit, ImportBatchWait
 
 router = APIRouter(prefix='/api/v1/import-batches', dependencies=[Depends(deps.authenticate)], responses=deps.ERROR_RESPONSES)
 
 
 @router.post('', response_model=BatchOut, status_code=202, operation_id='submit_api_v1_import_batches_post')
-def submit(body: ImportBatchSubmit, request: Request, background: BackgroundTasks,
+def submit(body: ImportBatchSubmit | ExplicitImportBatch, request: Request, background: BackgroundTasks,
            admission: deps.TaskAdmission, session: deps.WriteSession):
     accepted = data.submit_import_batch(session, request.app.state.settings, body)
     for task_id in accepted.scheduled_task_ids:

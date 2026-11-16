@@ -18,6 +18,9 @@ register_local(app)
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and not stream.isatty():
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
         app()
     except (ConfigurationError, ServiceApiError, WorkbenchError, httpx.HTTPError, ToolError, OSError, ValueError) as exc:

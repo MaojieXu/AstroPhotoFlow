@@ -38,19 +38,6 @@
 - 报告写入 `.artifacts/reports/browser/`。并行浏览器测试用 `APF_BROWSER_REPORT` 分配独立子目录，并行 pytest 用 `--basetemp=.artifacts/pytest-<task>` 分配独立临时目录。
 - worker 为 1、失败不自动重试；失败保留 trace 与截图，原生队列与重启场景未显式启用时记为 skip，不记为通过。
 
-## 真实素材
-
-`tests/real_data/` 使用五个原始素材目录，显式分组清单在 `tests/fixtures/real-data-catalog.json`。清单包含 30 组子帧与 10 个独立 Master，共 514 个文件。用例检查全部头部、代表样本导入、当前成员、共享校准、接口一致性、可读目录、JSON 同步及状态传播。
-
-素材根目录通过 `--real-data-root` 指定。省略时相关用例说明跳过原因，显式指定后缺失目录或基线差异按失败报告。源文件只读，副本、数据库和故障注入使用 pytest 临时目录。完整复制单独要求 `--run-full-import`。
-
-```powershell
-uv run --locked --no-sync pytest tests/real_data --real-data-root "E:/AstroPhotoFlow/Erellaz" -m "not full_import"
-uv run --locked --no-sync pytest tests/real_data --real-data-root "E:/AstroPhotoFlow/Erellaz" --run-full-import -m full_import
-```
-
-标记使用 `real_data`、`full_import`、`plan_a`。回执写入 `.artifacts/reports/real-data/`，保存来源、任务 ID、阶段、错误与通过／失败／跳过数量。状态传播用受控成功回执验证，真实软件处理另记实际执行情况。
-
 ## 验证边界
 
 - 自动测试证明实现与契约；真实运行证明服务、引擎与原生页面状态；用户验收由用户在真实素材与工作台上完成。

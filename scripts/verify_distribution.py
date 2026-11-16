@@ -27,7 +27,7 @@ def check_wheel(path: Path) -> None:
         required = {
             "interfaces/http/cli.py", "core/database/alembic.ini", "core/database/alembic/env.py", "contracts/assets.py", "modules/data/public.py", "interfaces/http/data/assets.py", "interfaces/native/bootstrap.py", "core/workbench/__init__.py", "modules/data/imports/pipeline.py", "modules/data/imports/runner.py", "modules/data/formats/source.py",
             "contracts/software.py", "contracts/nodes.py", "modules/software/public.py", "modules/nodes/public.py",
-            "core/database/alembic/versions/0001_baseline.py",
+            "core/database/alembic/versions/0001_current_library.py",
             "comfyui/proxy.py", "core/files.py", "web/index.html", "vendor/comfyui-source.json", "vendor/http-routes.json",
             "vendor/comfyui-0.42.0.zip", "vendor/comfyui-0.42.0-windows-py312.lock",
             "vendor/bundle-catalog.json",

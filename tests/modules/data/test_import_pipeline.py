@@ -839,7 +839,7 @@ def test_import_and_missing_cache_backfill_use_each_photos_own_range(service, ca
 def test_high_depth_thumbnail_maps_only_preview_sized_pixels(tmp_path, monkeypatch, category):
     from PIL import Image
     from xisf import XISF
-    values = np.arange(1200 * 1600, dtype=np.uint16).reshape(1200, 1600)
+    values = np.arange(900 * 1200, dtype=np.uint16).reshape(900, 1200)
     path = tmp_path / f'large.{category}'
     if category == 'xisf':
         XISF.write(str(path), values[..., None])

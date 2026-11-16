@@ -54,7 +54,8 @@ const tableRows = computed(() => props.setups.map(setup => {
       continue
     }
     const accessory = equipment.kind === 'telescope' ? equipment.specs?.optical_accessories?.find(item => item.id === component.optical_accessory_id) : undefined
-    names[equipment.kind].push([equipment.name, accessory ? `${accessory.name} ×${accessory.factor}` : '', component.effective_focal_length_mm == null ? '' : `${component.effective_focal_length_mm} mm`].filter(Boolean).join(' · '))
+    const role = component.camera_role === 'guiding' ? uiT('apfUi.guide_camera') : ''
+    names[equipment.kind].push([equipment.name, role, accessory ? `${accessory.name} ×${accessory.factor}` : '', component.effective_focal_length_mm == null ? '' : `${component.effective_focal_length_mm} mm`].filter(Boolean).join(' · '))
   }
   return { setup, names, filterTags }
 }))

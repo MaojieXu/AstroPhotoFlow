@@ -9,6 +9,7 @@ from typing import Annotated
 
 from cyclopts import App, Parameter
 
+from astrophotoflow.contracts.localization import Locale
 from astrophotoflow.core import workbench
 from astrophotoflow.core.config import resolve_config_path
 
@@ -33,7 +34,11 @@ def register_local(app: App) -> None:
     def create(*, workspace: Path, service_port: int | None = None, comfyui_port: int | None = None,
                frontend_assets: Path | None = None) -> None:
         result = workbench.create_workspace(workspace, service_port, comfyui_port, frontend_assets=frontend_assets)
-        print(json.dumps({"workspace": str(result.parent), "config_path": str(result)}, ensure_ascii=False, indent=2))
+        frontend_ready = (result.parent / "web/index.html").is_file()
+        print(json.dumps({
+            "workspace": str(result.parent), "config_path": str(result), "frontend_ready": frontend_ready,
+            "next_step": None if frontend_ready else "Run apf init --workspace <workspace> --no-activate before starting.",
+        }, ensure_ascii=False, indent=2))
 
     @env_app.command(name="doctor")
     def env_doctor(*, workspace: Path | None = None, as_json: bool = False) -> None:
@@ -46,6 +51,13 @@ def register_local(app: App) -> None:
                 print(f"{item['status'].upper():<4} {item['name']:<20} {item['detail']}")
         if failed:
             raise SystemExit(1)
+
+    @workspace_app.command(name="language")
+    def language(*, workspace: Path | None = None, language: Locale | None = None) -> None:
+        """Read or change the workspace language (en/zh). Reload open pages to apply it."""
+        target = workspace_config(workspace)
+        locale = workbench.workspace_language(target, language)
+        print(json.dumps({"workspace": str(target.parent), "language": locale}, ensure_ascii=False))
 
     @app.command(name="init")
     def initialize(
@@ -112,10 +124,14 @@ def register_local(app: App) -> None:
             raise SystemExit(1)
 
     @app.command(name="mcp")
-    def mcp() -> None:
+    def mcp(*, auto_start: bool = False, workspace: Path | None = None, language: Locale | None = None) -> None:
         from astrophotoflow.interfaces.mcp.server import run
 
-        run()
+        target = (workspace or Path.home() / ".astrophotoflow").expanduser().resolve() if auto_start else None
+        config_path = workspace_config(workspace) if not auto_start and (workspace is not None or language is not None) else None
+        if config_path is not None and language is not None:
+            workbench.workspace_language(config_path, language)
+        run(auto_start_workspace=target, config_path=config_path, language=language if auto_start else None)
 
     @app.command(name="mcp-config")
     def mcp_config(*, workspace: Path | None = None) -> None:

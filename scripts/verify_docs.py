@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -28,14 +29,20 @@ BUDGET_MANIFEST = 'scripts/doc-budgets.json'
 PAIRS_MANIFEST = 'scripts/doc-pairs.json'
 LINK_EXCEPTIONS = 'scripts/doc-link-exceptions.json'
 NOTES_DIR = '.agents/notes'
+LEGACY_ARCHIVE_PREFIX = '.agents/notes/archived/legacy-'
 SKILLS_DIR = '.agents/skills'
 SKILL_MAX_SIZE = 8000
 SKILL_DESCRIPTION_MAX = 500
 SKILL_NAME_RE = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 NOTE_FILENAME_RE = re.compile(r'^\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.md$')
 NOTE_CLASSES = ('feature', 'bug-fix', 'simplification', 'architecture', 'process', 'testing')
-NOTE_LIFECYCLES = ('implemented', 'archived')
-NOTE_SECTIONS = ('Problem', 'Decision', 'Alternatives considered', 'Consequences')
+NOTE_LIFECYCLES = ('proposed', 'implemented', 'rejected', 'archived')
+NOTE_SECTIONS = {
+    'proposed': ('Problem', 'Proposal', 'Alternatives considered', 'Acceptance criteria', 'Risks'),
+    'implemented': ('Problem', 'Decision', 'Alternatives considered', 'Consequences'),
+    'rejected': ('Problem', 'Proposal', 'Alternatives considered'),
+    'archived': ('Problem', 'Alternatives considered'),
+}
 ANCHOR_RE = re.compile(r'<a\s+(?:id|name)="([^"]+)"')
 SKIP_SCHEME_RE = re.compile(r'^[a-zA-Z][a-zA-Z0-9+.-]*:')
 WALK_EXCLUDED = {'.git', '.venv', 'node_modules', '.artifacts', 'reference', 'engine'}
@@ -99,7 +106,8 @@ def walk_markdown(root: Path, base: str) -> list[Path]:
     for current, directories, files in os.walk(start):
         directories[:] = sorted(name for name in directories if name not in WALK_EXCLUDED)
         for name in sorted(files):
-            if name.endswith('.md'):
+            rel = rel_posix(Path(current, name), root)
+            if name.endswith('.md') and not rel.startswith(LEGACY_ARCHIVE_PREFIX):
                 found.append(Path(current, name))
     return found
 
@@ -171,7 +179,7 @@ def walk_agents_md(root: Path, extra_exclude: list[str]) -> list[Path]:
             if name == 'AGENTS.md':
                 path = Path(current, name)
                 rel = rel_posix(path, root)
-                if not is_excluded(rel, extra_exclude) and not is_excluded(rel, ['frontend/AGENTS.md']):
+                if not is_excluded(rel, extra_exclude) and not is_excluded(rel, ['frontend/AGENTS.md']) and not rel.startswith(LEGACY_ARCHIVE_PREFIX):
                     found.append(path)
     return found
 
@@ -391,6 +399,51 @@ def check_links(root: Path) -> list[Finding]:
     return findings
 
 
+def check_archive_manifest(root: Path, base: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    manifested: set[str] = set()
+    for legacy in sorted(base.glob('legacy-*')):
+        if not legacy.is_dir():
+            continue
+        manifest_path = legacy / 'MANIFEST.json'
+        if not manifest_path.is_file():
+            findings.append(Finding('notes', rel_posix(manifest_path, root), '历史归档缺少 MANIFEST.json'))
+            continue
+        try:
+            data = json.loads(read_text(manifest_path))
+        except json.JSONDecodeError as error:
+            findings.append(Finding('notes', rel_posix(manifest_path, root), f'MANIFEST.json 不是合法 JSON：{error}'))
+            continue
+        entries = data.get('entries') if isinstance(data, dict) else None
+        if not isinstance(entries, list) or not entries:
+            findings.append(Finding('notes', rel_posix(manifest_path, root), 'entries 必须是非空数组'))
+            continue
+        for entry in entries:
+            if not isinstance(entry, dict) or not all(key in entry for key in ('original_path', 'archived_path', 'sha256')):
+                findings.append(Finding('notes', rel_posix(manifest_path, root), '条目必须包含 original_path/archived_path/sha256'))
+                continue
+            archived = root / entry['archived_path']
+            key = entry['archived_path']
+            if key in manifested:
+                findings.append(Finding('notes', rel_posix(manifest_path, root), f'重复归档路径：{key}'))
+            manifested.add(key)
+            if not archived.is_file():
+                findings.append(Finding('notes', entry['archived_path'], '归档文件不存在'))
+                continue
+            digest = hashlib.sha256(archived.read_bytes()).hexdigest()
+            if digest != entry['sha256']:
+                findings.append(Finding('notes', entry['archived_path'], '归档文件校验值不符'))
+        for path in legacy.rglob('*'):
+            if not path.is_file():
+                continue
+            rel = rel_posix(path, root)
+            if rel.endswith(('MANIFEST.json', '/README.md')):
+                continue
+            if rel not in manifested:
+                findings.append(Finding('notes', rel, '归档文件未登记在 MANIFEST.json'))
+    return findings
+
+
 def check_notes(root: Path) -> list[Finding]:
     findings: list[Finding] = []
     notes = root / NOTES_DIR
@@ -398,11 +451,18 @@ def check_notes(root: Path) -> list[Finding]:
         return [Finding('notes', NOTES_DIR, '目录不存在')]
     if not (notes / 'README.md').is_file():
         findings.append(Finding('notes', NOTES_DIR, '缺少 README.md'))
+    archived_root = notes / 'archived'
+    if archived_root.is_dir():
+        findings.extend(check_archive_manifest(root, archived_root))
+    seen_names: dict[str, str] = {}
+    seen_titles: dict[str, str] = {}
     for current, directories, files in os.walk(notes):
         directories[:] = sorted(directories)
         for name in sorted(files):
             path = Path(current, name)
             rel = rel_posix(path, root)
+            if rel.startswith(LEGACY_ARCHIVE_PREFIX):
+                continue
             if name == 'INDEX.md':
                 findings.append(Finding('notes', rel, '禁止 INDEX.md，README.md 才是索引'))
                 continue
@@ -427,6 +487,17 @@ def check_notes(root: Path) -> list[Finding]:
             if not NOTE_FILENAME_RE.match(name):
                 findings.append(Finding('notes', rel, '文件名必须是 YYYY-MM-DD-kebab-slug.md'))
                 continue
+            if name in seen_names:
+                findings.append(Finding('notes', rel, f'重复的活动笔记：{seen_names[name]}'))
+            else:
+                seen_names[name] = rel
+            lines = read_text(path).split('\n')
+            title = lines[0][len('# Agent Note: '):].strip() if lines and lines[0].startswith('# Agent Note: ') else ''
+            if title:
+                if title in seen_titles:
+                    findings.append(Finding('notes', rel, f'重复的活动笔记标题：{seen_titles[title]}'))
+                else:
+                    seen_titles[title] = rel
             findings.extend(check_note_body(root, rel, path, lifecycle))
     return findings
 
@@ -438,17 +509,38 @@ def check_note_body(root: Path, rel: str, path: Path, lifecycle: str) -> list[Fi
         findings.append(Finding('notes', rel, '首行必须是 “# Agent Note: <title>”'))
     if len(lines) < 3 or lines[1].strip():
         findings.append(Finding('notes', rel, '标题后必须空一行', 2))
-    expected_status = 'Implemented' if lifecycle == 'implemented' else 'Archived'
-    status = next((line.strip() for line in lines[1:6] if line.strip().startswith('Status: ')), None)
-    if status != f'Status: {expected_status}':
-        findings.append(Finding('notes', rel, f'状态必须是 “Status: {expected_status}”'))
+    statuses = {
+        'proposed': 'Status: proposed',
+        'implemented': 'Status: implemented',
+        'archived': 'Status: Archived',
+    }
+    status_line = next((line.strip() for line in lines[1:6] if line.strip().startswith('Status: ')), None)
+    if lifecycle == 'rejected':
+        if status_line is None or not status_line.startswith('Status: rejected — ') or len(status_line) <= len('Status: rejected — '):
+            findings.append(Finding('notes', rel, '拒绝笔记必须写 “Status: rejected — <理由>”'))
+    elif status_line != statuses[lifecycle]:
+        findings.append(Finding('notes', rel, f'状态必须是 “{statuses[lifecycle]}”'))
     if lifecycle == 'archived':
         archived = next((line.strip() for line in lines[1:8] if line.strip().startswith('Archived: ')), None)
         if archived is None or not re.fullmatch(r'Archived: \d{4}-\d{2}-\d{2}', archived):
             findings.append(Finding('notes', rel, '归档笔记必须写明 “Archived: YYYY-MM-DD”'))
     sections = [line[3:].strip() for line in lines if line.startswith('## ')]
-    if tuple(sections) != NOTE_SECTIONS:
-        findings.append(Finding('notes', rel, f'章节必须依次为 {", ".join(NOTE_SECTIONS)}，当前为 {", ".join(sections) or "无"}'))
+    required = NOTE_SECTIONS[lifecycle]
+    positions = []
+    missing = []
+    for section in required:
+        if section in sections:
+            positions.append(sections.index(section))
+        else:
+            missing.append(section)
+    if missing:
+        findings.append(Finding('notes', rel, f'缺少章节：{", ".join(missing)}'))
+    elif positions != sorted(positions) or len(set(positions)) != len(positions):
+        findings.append(Finding('notes', rel, f'章节顺序必须为：{", ".join(required)}'))
+    if lifecycle == 'implemented':
+        forbidden = [section for section in ('Proposal', 'Plan', 'Migration plan', 'Acceptance criteria') if section in sections]
+        if forbidden:
+            findings.append(Finding('notes', rel, f'已实现笔记禁止章节：{", ".join(forbidden)}'))
     return findings
 
 

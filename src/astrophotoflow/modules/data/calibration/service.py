@@ -7,7 +7,9 @@ from sqlalchemy import select
 from astrophotoflow.core.errors import ApiError, not_found
 from astrophotoflow.modules.data.assets.models import Asset
 from astrophotoflow.modules.data.calibration.checks import (
+    CalibrationEvidence,
     inspect_calibration_bindings,
+    summarize_calibration_issues,
     validate_calibration_bindings,
     validate_target_structure,
 )
@@ -49,12 +51,12 @@ def replay_operation(session, request_id, operation: str, payload: dict):
     return None
 
 
-def save_operation(session, request_id, operation: str, payload: dict, result: dict) -> dict:
+def save_operation(session, request_id, operation: str, payload: dict, result: dict, *, message: str = MESSAGE) -> dict:
     result = dict(result)
     if result.get('dataset_id'):
         from astrophotoflow.modules.data.datasets.consistency import dataset_capture_diagnostics
         result['capture_diagnostics'] = dataset_capture_diagnostics(session, str(result['dataset_id']))
-    receipt = {"request_id": str(request_id), "operation": operation, "result": _json(result), "message": MESSAGE}
+    receipt = {"request_id": str(request_id), "operation": operation, "result": _json(result), "message": message}
     session.add(
         ImageCalibrationOperation(request_id=str(request_id), fingerprint=operation_fingerprint(operation, payload), response=receipt)
     )
@@ -77,16 +79,19 @@ def require_image(session, asset_id):
 
 
 def get_image_calibration(session, asset_id) -> dict:
-    from astrophotoflow.modules.data.calibration.readings import slot_details, target_details
+    from astrophotoflow.modules.data.calibration.readings import set_slot_check_states, slot_details, target_details
 
     asset = require_image(session, asset_id)
     bindings = explicit_choices(asset.calibration or {}, complete=True)
+    diagnostics = inspect_calibration_bindings(session, [asset.id], asset.calibration or {})
+    slots = slot_details(bindings, target_details(session, [bindings]), standalone=True, frame_type=asset.frame_type)
+    set_slot_check_states(slots, diagnostics)
     return {
-        "diagnostics": inspect_calibration_bindings(session, [asset.id], asset.calibration or {}),
+        "diagnostics": diagnostics,
         "asset_id": asset.id,
         "asset_revision": asset.revision,
         "bindings": bindings,
-        "slots": slot_details(bindings, target_details(session, [bindings]), standalone=True, frame_type=asset.frame_type),
+        "slots": slots,
         "message": MESSAGE,
     }
 
@@ -130,10 +135,10 @@ def _require_dataset(session, dataset_id):
     return dataset, members
 
 
-def get_image_dataset_calibration(session, dataset_id) -> dict:
+def get_image_dataset_calibration(session, dataset_id, *, summary_only=False) -> dict:
     from astrophotoflow.modules.data.calibration.readings import read_dataset_calibration
 
-    return read_dataset_calibration(session, dataset_id)
+    return read_dataset_calibration(session, dataset_id, summary_only=summary_only)
 
 
 def _select_members(members, ids):
@@ -167,10 +172,11 @@ def check_calibration(session, consumer, proposal=None, limit=50, offset=0) -> d
     changes = proposed.get("changes", {})
     origin = "dataset" if consumer["kind"] == "dataset" else "standalone"
     rows = []
+    evidence = CalibrationEvidence(session)
     for identity, effective in selected:
         bindings = patch_bindings(effective, changes)
         sources = {slot: "proposal" if slot in changes else origin for slot in bindings}
-        rows.extend(inspect_calibration_bindings(session, [identity], bindings, binding_sources=sources))
+        rows.extend(inspect_calibration_bindings(session, [identity], bindings, binding_sources=sources, evidence=evidence))
     conflicts = sum((row["state"] == "conflict" for row in rows))
     unknowns = sum((row["state"] == "unknown" for row in rows))
     warnings = sum(any(item["severity"] == "warning" for item in row["diagnostics"]) for row in rows)
@@ -181,6 +187,7 @@ def check_calibration(session, consumer, proposal=None, limit=50, offset=0) -> d
         "unknown_count": unknowns,
         "warning_count": warnings,
         "master_required_count": sum((row["master_required"] for row in rows)),
+        "issue_summary": summarize_calibration_issues(rows),
         "items": rows[offset : offset + limit],
         "total": len(rows),
         "limit": limit,
@@ -215,6 +222,11 @@ def update_image_dataset_calibration(session, dataset_id, body) -> dict:
     replay = replay_operation(session, payload["request_id"], operation, payload)
     if replay is not None:
         return replay
+    result = apply_dataset_calibration(session, dataset_id, payload)
+    return save_operation(session, payload["request_id"], operation, payload, result)
+
+
+def apply_dataset_calibration(session, dataset_id, payload, *, aggregate=False) -> dict:
     dataset, rows = _require_dataset(session, dataset_id)
     _guard_dataset(dataset, payload["expected_revision"])
     previous = dataset_bindings(dataset)
@@ -223,15 +235,16 @@ def update_image_dataset_calibration(session, dataset_id, body) -> dict:
     validate_target_structure(session, changed)
     ids = [row.asset_id for row in rows]
     diagnostics = validate_calibration_bindings(
-        session, ids, changed, context_bindings=bindings, accept_unknown=payload.get("accept_unknown", False)
+        session, ids, changed, context_bindings=bindings, accept_unknown=payload.get("accept_unknown", False),
+        aggregate=aggregate,
     )
     published = publish_dataset_members(session, dataset, ids, calibration=bindings)
-    result = {
+    keys = ("checked_bindings", "unknown_count", "warning_count", "master_required_count")
+    return {
         "dataset_id": published.id,
         "revision": dataset.revision,
-        "diagnostics": {key: diagnostics[key] for key in ("checked_bindings", "unknown_count", "warning_count", "items", "master_required_count")},
+        "diagnostics": {key: diagnostics[key] for key in (*keys, "issue_summary" if aggregate else "items")},
     }
-    return save_operation(session, payload["request_id"], operation, payload, result)
 
 
 def search_image_calibration(session, body) -> dict:

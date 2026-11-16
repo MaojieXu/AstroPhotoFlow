@@ -224,7 +224,7 @@ def test_cross_night_m31_keeps_group_calibration_and_updates_current_members(ima
             assert resolved['calibration']['flat'] == target(a)
             assert resolved['slots']['flat']['target_detail']['name']
             assert resolved['slots']['flat']['source'] == 'dataset'
-            assert resolved['slots']['flat']['check_state'] == 'not_checked'
+            assert resolved['slots']['flat']['check_state'] == 'unknown'
             assert members['items'][0]['member']['asset_id'] == first_member
             assert resolved['calibration'] == old_calibration['calibration']
             assert (await call(session, 'data_datasets_search', query={'target_name': 'M31'}))['total'] == 1

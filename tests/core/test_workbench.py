@@ -828,8 +828,10 @@ def test_status_requires_health_and_actual_process_identity(tmp_path, monkeypatc
         "web_url": "http://127.0.0.1:31388", "service_url": "http://127.0.0.1:31390"})
     monkeypatch.setattr(wb_processes, 'identify_process', lambda record: object())
     monkeypatch.setattr(wb_observations, 'service_healthy', lambda path: False)
+    monkeypatch.setattr(wb_observations, 'web_healthy', lambda url, workspace: True)
     observed = wb_observations.status(config)
     assert observed.state == "partial" and not observed.ready
+    assert {item.role: item.health for item in observed.services} == {'asset-service': 'unready', 'comfyui': 'ready'}
     monkeypatch.setattr(wb_observations, 'service_healthy', lambda path: True)
     monkeypatch.setattr(wb_observations, 'web_healthy', lambda url, workspace: True)
     state = wb_state.read_state(config.parent)
@@ -837,7 +839,12 @@ def test_status_requires_health_and_actual_process_identity(tmp_path, monkeypatc
     wb_state.write_state(config.parent, state)
     assert not wb_observations.status(config).ready
     monkeypatch.setattr(wb_processes, 'identify_process', lambda record: None)
-    assert wb_observations.status(config).state == "stopped"
+    monkeypatch.setattr(wb_processes, 'port_available', lambda host, port: port != 31388)
+    stopped = wb_observations.status(config)
+    assert stopped.state == "stopped"
+    assert stopped.services[1].process == 'exited_or_replaced'
+    assert stopped.services[1].port == 'occupied_unverified'
+    assert stopped.next_step
 
 
 def test_restart_rejects_busy_without_stopping_or_scheduling(tmp_path, monkeypatch):

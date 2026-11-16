@@ -18,8 +18,8 @@
 
 - HTTP：领域服务提供 `/openapi.json`；Swagger `/docs` 与 ReDoc `/redoc` 已关闭。
 - 网页经 `/astrophotoflow/api/v1` 同源代理访问领域服务，CLI 与 MCP 直接访问 `/api/v1`。
-- CLI：`apf --help` 查看命令，`apf call-tool TOOL --help` 查看单个工具的输入。
-- MCP：服务 `tools/list` 返回注册工具与实际输入 schema。
+- CLI：`apf list-tools` 离线输出完整工具定义，`apf call-tool TOOL --help` 查看参数。普通字符串直接输入；结构化参数用 `--参数-json` 接受 JSON 或 `@文件路径`。业务命令用 `--workspace` 指定目标目录；标准输出是 UTF-8 JSON，工作区与错误写到标准错误。
+- MCP：`search_tools` 返回完整定义，已知名称可直接调用，也可经 `call_tool` 调用。客户端提示动态名称未列出时，仅表示客户端没有预校验输出 schema；成功与否看错误标志和操作回执。
 - 原生页面消息：同一 OpenAPI 的 `x-apf-native-messages` 组件，来源是 `src/astrophotoflow/interfaces/http/schema.py`。
 - Python 跨模块交接：看各模块的 `public.py` 与 `src/astrophotoflow/contracts`。
 

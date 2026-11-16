@@ -2,7 +2,7 @@
 from sqlalchemy import select
 from astrophotoflow.core.errors import not_found
 from astrophotoflow.modules.data.assets.models import Asset
-from astrophotoflow.modules.data.calibration.checks import ALLOWED_SLOTS
+from astrophotoflow.modules.data.calibration.checks import ALLOWED_SLOTS, summarize_calibration_issues
 from astrophotoflow.modules.data.calibration.choices import explicit_choices
 from astrophotoflow.modules.data.datasets.bindings import dataset_bindings
 from astrophotoflow.modules.data.datasets.models import Dataset, DatasetMember
@@ -27,7 +27,17 @@ def slot_details(choices, details, *, standalone=False, frame_type=None):
         result[slot] = {'choice': choice, 'source': 'standalone' if standalone else 'dataset', 'status': 'not_applicable' if frame_type is not None and slot not in ALLOWED_SLOTS.get(frame_type, set()) else choice['mode'], 'target_detail': details.get((reference['kind'], reference['id'])) if reference else None, 'check_state': 'not_checked'}
     return result
 
-def read_dataset_calibration(session, dataset_id):
+def set_slot_check_states(slots, rows):
+    rank = {'not_checked': -1, 'compatible': 0, 'warning': 1, 'unknown': 2, 'conflict': 3}
+    for row in rows:
+        state = row['state']
+        if state in {'compatible', 'warning'} and any(issue['code'] == 'METADATA_UNKNOWN' for issue in row['diagnostics']):
+            state = 'unknown'
+        slot = slots[row['slot']]
+        if rank[state] > rank[slot['check_state']]:
+            slot['check_state'] = state
+
+def read_dataset_calibration(session, dataset_id, *, summary_only=False):
     dataset = session.get(Dataset, str(dataset_id))
     if dataset is None:
         raise not_found()
@@ -42,4 +52,6 @@ def read_dataset_calibration(session, dataset_id):
     from astrophotoflow.modules.data.calibration.checks import inspect_calibration_bindings
     ids = list(session.scalars(select(DatasetMember.asset_id).where(DatasetMember.dataset_id == dataset.id).order_by(DatasetMember.position)))
     diagnostics = inspect_calibration_bindings(session, ids, dataset_bindings(dataset))
-    return {'diagnostics': diagnostics, 'dataset_id': dataset.id, 'revision': dataset.revision, 'calibration': choices, 'slots': slots}
+    set_slot_check_states(slots, diagnostics)
+    return {'diagnostics': [] if summary_only else diagnostics, 'issue_summary': summarize_calibration_issues(diagnostics),
+            'dataset_id': dataset.id, 'revision': dataset.revision, 'calibration': choices, 'slots': slots}

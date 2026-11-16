@@ -75,8 +75,9 @@ def build_server() -> FastMCP:
         description="Read aggregate batch tasks, independent stage readiness and project links without re-executing anything.\n一次查询整批任务、各阶段和项目关联状态；不重跑。\n关键词: 任务 进度 等待 取消 重试 ",
     )
     @service_errors
-    def batch_status(request_id: UuidInput, *, client: AssetClient = Depends(service_client)) -> ImageImportReceipt | BatchOut | AssetTaskOut:
-        result = client.image_tasks_status(request_id=request_id)
+    def batch_status(request_id: UuidInput, summary_only: bool = False, *, client: AssetClient = Depends(service_client)) -> ImageImportReceipt | BatchOut | AssetTaskOut:
+        """Use summary_only for explicit-file imports; use get for paged member details."""
+        result = client.image_tasks_status(request_id=request_id, **({'summary_only': True} if summary_only else {}))
         output = ImageImportReceipt if "stages" in result else AssetTaskOut if "sources" in result else BatchOut
         return output.model_validate(result, strict=False)
 
@@ -85,8 +86,11 @@ def build_server() -> FastMCP:
         description="Wait up to 20 seconds for the whole batch. Timeout returns progress and next_poll_seconds; avoid model-side rapid polling. Interrupted/failed tasks require explicit action.\n整批聚合等待最多20秒；超时返回进度与建议查询间隔，不进行模型端秒级轮询。\n关键词: 任务 进度 等待 取消 重试 等待 进度",
     )
     @service_errors
-    def wait_batch(request_id: UuidInput, wait_seconds: Annotated[float, Field(ge=0, le=20, allow_inf_nan=False)] = 20, *, client: AssetClient = Depends(service_client)) -> ImageImportReceipt | BatchOut | AssetTaskOut:
-        result = client.image_tasks_wait(request_id=request_id, wait_seconds=wait_seconds)
+    def wait_batch(request_id: UuidInput, wait_seconds: Annotated[float, Field(ge=0, le=20, allow_inf_nan=False)] = 20,
+                   summary_only: bool = False, *, client: AssetClient = Depends(service_client)) -> ImageImportReceipt | BatchOut | AssetTaskOut:
+        """Use summary_only to wait for stages and grouped failures without per-file details."""
+        result = client.image_tasks_wait(request_id=request_id, wait_seconds=wait_seconds,
+                                         **({'summary_only': True} if summary_only else {}))
         output = ImageImportReceipt if "stages" in result else AssetTaskOut if "sources" in result else BatchOut
         return output.model_validate(result, strict=False)
 

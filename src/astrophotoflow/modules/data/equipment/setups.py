@@ -28,6 +28,8 @@ def _replace_members(session: Session, row: EquipmentSetup, components: list[Set
         if member is None:
             member = EquipmentSetupMember(id=str(uuid4()), setup_id=row.id)
         member.optical_accessory_id = str(component.optical_accessory_id) if component.optical_accessory_id is not None else None
+        if member.id not in existing or 'camera_role' in component.model_fields_set:
+            member.camera_role = component.camera_role
         member.position = position
         member.equipment_id = str(component.equipment_id) if component.source == 'registered' else None
         member.inline_equipment = component.equipment.model_dump(mode='json') if component.source == 'inline' else None
@@ -37,7 +39,8 @@ def _replace_members(session: Session, row: EquipmentSetup, components: list[Set
 
 def create_setup(session: Session, body: EquipmentSetupCreate) -> EquipmentSetupOut:
     now = datetime.now(UTC)
-    row = EquipmentSetup(id=str(uuid4()), name=body.name, notes=body.notes, status='active', revision=1, created_at=now, updated_at=now)
+    row = EquipmentSetup(id=str(uuid4()), name=body.name, notes=body.notes, status='active', revision=1, created_at=now, updated_at=now,
+                         **body.model_dump(mode='json', include={'accessories', 'software'}))
     session.add(row)
     _replace_members(session, row, body.components)
     session.flush()
@@ -54,7 +57,8 @@ def update_setup(session: Session, setup_id: UUID, body: EquipmentSetupPatch) ->
     if row is None:
         raise not_found()
     changes = body.model_dump(mode='json', exclude_unset=True, exclude={'base_revision', 'components'})
-    fields = [key for key in ('name', 'status', 'components') if key in body.model_fields_set and getattr(body, key) is None]
+    fields = [key for key in ('name', 'status', 'components', 'accessories', 'software')
+              if key in body.model_fields_set and getattr(body, key) is None]
     if fields:
         raise ApiError(422, 'VALIDATION_ERROR', 'These fields cannot be null.', [{'path': field, 'message': 'Cannot be null.'} for field in fields], message_key='invalid_request_fields', field_message_keys={field: 'field_not_nullable' for field in fields})
     changed = session.execute(update(EquipmentSetup).where(EquipmentSetup.id == row.id, EquipmentSetup.revision == body.base_revision).values(**named_changes(changes), revision=body.base_revision + 1, updated_at=datetime.now(UTC)))

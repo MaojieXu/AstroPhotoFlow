@@ -16,6 +16,7 @@ Registers local files or uploaded content as assets, stores originals and genera
 - An absolute file list submitted by the web page; a folder contributes only supported files at its top level, not a recursive tree.
 - A relative path list with `root_id`, and staged files from the upload endpoints.
 - Optional inputs include classification, parameters, the destination dataset, and dataset calibration. Publication accepts only subframe assets and reports assets saved outside the dataset.
+- Explicit imports can confirm several groups or standalone Masters at once. Preview reports source bytes, field provenance and suggested groups. Filename hints, device candidates and channel aliases do not change scientific metadata or device identity. Batch submission verifies the preview token and aggregates missing classifications before queuing; `LIGHT` does not establish `subframe`.
 
 ## Stages and states
 
@@ -37,6 +38,7 @@ The task report has three parts, `report.registration`, `report.content` and `re
 - Explicitly choose independent materials, a new subframe dataset or an append destination. File counts and folder selection define the input scope.
 - Optional project identity and revision are fixed at acceptance. Project association settles after originals and dataset publication. Project conflicts retain imported data and appear in the task report.
 - Failed publication or association can be repaired from successful task materials by creating a dataset, appending or linking a project. Repair uses current revisions and idempotent receipts. Query uncertain results and retain originals.
+- An explicit group task can confirm unclassified subframes already in the task and retry just publication. Status and bounded waits by request ID can return only stage counts and grouped failures; page through details by task ID.
 
 ## Classification and snapshots
 

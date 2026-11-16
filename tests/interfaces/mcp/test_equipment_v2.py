@@ -106,7 +106,10 @@ async def test_v2_catalog_replaces_old_inputs_and_has_typed_optional_non_null_fi
     async with Client(build_tool_catalog()) as client:
         tools = {tool.name: tool for tool in await client.list_tools()}
     relevant = {name for name in tools if name.startswith(("data_equipment_", "data_setups_", "data_presets_"))}
-    assert len(relevant) == 16
+    assert len(relevant) == 18
+    assert {'data_equipment_register_batch', 'data_equipment_get_registration'} <= relevant
+    assert tools['data_equipment_register_batch'].annotations.idempotent_hint
+    assert tools['data_equipment_get_registration'].annotations.read_only_hint
     assert {f"data_equipment_{verb}_{kind}" for kind in ("camera", "telescope", "filter", "mount")
             for verb in ("register", "update")} <= relevant
     assert not {"data_equipment_create_item", "data_equipment_list_items", "data_equipment_get_item",

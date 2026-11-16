@@ -31,6 +31,14 @@
     },
     {
       "method": "POST",
+      "path": "/calibration/dataset-bindings"
+    },
+    {
+      "method": "POST",
+      "path": "/calibration/dataset-plan"
+    },
+    {
+      "method": "POST",
       "path": "/calibration/import-check"
     },
     {
@@ -158,6 +166,14 @@
       "path": "/equipment-setups/{setup_id}"
     },
     {
+      "method": "POST",
+      "path": "/equipment/registrations"
+    },
+    {
+      "method": "GET",
+      "path": "/equipment/registrations/{request_id}"
+    },
+    {
       "method": "GET",
       "path": "/equipment/{equipment_id}"
     },
@@ -224,6 +240,10 @@
     {
       "method": "POST",
       "path": "/imports"
+    },
+    {
+      "method": "POST",
+      "path": "/imports/preflight"
     },
     {
       "method": "GET",

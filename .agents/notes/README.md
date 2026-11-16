@@ -1,57 +1,48 @@
 # Agent Notes
 
-本目录记录已经发生的决定、修复与简化，以及当时的取舍和后果。它是历史，不是现状；现状写在 `docs/`。
+Agent Note 记录代码与文档无法承载的长期决定：为什么这样做、放弃了什么、付出了什么代价。这里不是任务清单、设计全文或历史归档。
 
-## 位置即状态
+## 目录与状态
 
-- `implemented/<class>/YYYY-MM-DD-slug.md`：已经实现的记录。
-- class 取 `feature`、`bug-fix`、`simplification`、`architecture`、`process`、`testing`；没有对应类别的改动不写笔记。
-- 文件名日期是做出决定的日期，slug 用短横线连接的小写英文。
+- `proposed/<class>/`：尚未实施、仍值得评审的方案。
+- `implemented/<class>/`：已经交付的决定；随实际代码更新路径、名称与默认值，但不改写原决定。
+- `rejected/<class>/`：明确否决、且理由能阻止重复犯错的方案。
+- `archived/legacy-<date>/`：冻结的历史快照，只用于追溯，不是当前事实。
 
-本目录只保留 `README.md` 与 `implemented/`；不再使用 `proposed/`、`rejected/`、`archived/`。被后续决定取代的笔记保持原文，由新笔记链接前一条。
+`class` 取 `feature`、`bug-fix`、`simplification`、`architecture`、`process`、`testing`。文件名是首次提出日期加主题：`YYYY-MM-DD-topic-title.md`。禁止 `INDEX.md`；活动笔记就是索引。
 
 ## 何时写
 
-- 写了非显然的取舍：选了一个方案、放弃了其他候选，或承担了已知代价。
-- 修了一个需要解释根因的缺陷，或做了一次影响行为的简化。
-- 引入或改变流程、文档规则、门禁。
-- 不写计划、不写待办、不写“下次再做”。只写已经生效的事实。
+只在决定具有长期维护价值时写：模块边界、数据与状态归属、不可逆的取舍、失败语义、安全规则、发布或验证流程。普通修复、局部 UI 调整、机械重命名不写。一个决定只由一个活动笔记拥有；被取代时新建笔记并链接旧笔记，不把旧笔记改成相反结论。
+
+写之前先搜索活动树与历史归档，确认没有重复；旧笔记只能作为线索，事实必须回到当前源码、测试和文档验证。
 
 ## 格式
 
-每条笔记固定开头：第一行 `# Agent Note: <标题>`，第二行空行，第三行 `Status: Implemented`。正文标题必须是下面四节且按此顺序出现。
+实现：
 
 ```markdown
-# Agent Note: 示例标题
+# Agent Note: 标题
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 
-要解决的问题，以及当时观察到的现象。
-
 ## Decision
-
-实际做了什么，关键选择是什么。
 
 ## Alternatives considered
 
-考虑过但没有采用的方案，以及不采用的原因。
-
 ## Consequences
-
-现在需要承担的约束、代价和后续影响。
 ```
 
-禁止 `Proposal`、`Plan`、`Migration plan`、`Acceptance criteria` 等章节；笔记是记录，不是提案。禁止 `INDEX.md`，导航靠目录与文件名。
+提议使用 `Status: proposed`，正文为 `Problem`、`Proposal`、`Alternatives considered`、`Acceptance criteria`、`Risks`。否决使用 `Status: rejected — 一句话理由`，保留 `Problem`、`Proposal`、`Alternatives considered`。`Alternatives considered` 必须写真实备选及失败原因；没有记录就写“未比较”，不编造。
 
-## 与其他记录的分工
+已实现笔记只写已经发生的事实，禁止 `Proposal`、`Plan`、`Acceptance criteria`。提议笔记可以写将来时。
 
-- 现状与规则：`docs/`。
-- 讨论过程与审查意见：PR。
-- 验证结果与日志：见[测试文档](../../docs/testing.md)。
-- 决定与后果：本目录。
+## 归档
 
-## 门禁
+旧活动笔记全部冻结在 `archived/legacy-2026-11-12/`，清单是 `MANIFEST.json`，含原路径、原状态、SHA-256。归档文件不得编辑、移动、翻译或删除。新的历史快照使用 `archived/legacy-<date>/<class>/`，保留原路径与校验清单；不要改写旧文件来适配新格式。
 
-`python scripts/verify_docs.py notes` 校验路径、分类、文件名、固定头、四节顺序与禁用章节。CI 执行同一检查；笔记写坏时修内容，不绕过。
+## 验证
+
+`pnpm check:docs` 校验目录、命名、状态、必需章节、重复活动笔记、归档清单与校验值。写完后运行它；涉及代码时另按 [测试文档](../../docs/testing.md) 运行针对性测试。

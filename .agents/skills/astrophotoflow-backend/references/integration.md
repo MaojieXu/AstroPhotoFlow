@@ -17,12 +17,12 @@
 
 ## workspace 与运行目标
 
-1. 使用显式选择的测试 workspace，核对 config.toml、实际进程与目标服务。CLI／外部 MCP 用 `ASTROPHOTOFLOW_CONFIG` 指向该文件，受管领域服务与原生桥接用 `APF_WORKSPACE` 指定 workspace 目录。配置入口见[接入层约定](../../../../src/astrophotoflow/interfaces/AGENTS.md)。
+1. 使用显式选择的测试 workspace，核对 config.toml、实际进程与目标服务。CLI／外部 MCP 用 `--workspace` 指定目录，或由 `ASTROPHOTOFLOW_CONFIG` 指向配置文件。受管领域服务与原生桥接由工作台设置 `APF_WORKSPACE`。配置入口见[接入层约定](../../../../src/astrophotoflow/interfaces/AGENTS.md)。
 2. 用 `uv run --locked --no-sync apf status --workspace <workspace>` 核对运行状态与返回地址。实际端口、页面地址和配置关系见[开发调试说明](../../../../docs/development.md#调试)，沿现有客户端与 core 地址解析访问对应服务。
 3. 运行浏览器或 MCP 验证前准备仓库内隔离测试 workspace。MCP 热加载使用 `pnpm dev:mcp --workspace .artifacts/workspaces/<test> --port 8765`，脚本检查隔离目标，并输出 HTTP MCP 地址。使用输出地址连接开发客户端。脚本入口见 [dev_mcp.py](../../../../scripts/dev_mcp.py)。
 4. 根据被修改的进程验证加载结果。MCP 热加载后重新连接并查询工具，领域服务 Python 变化需显式重启目标服务，原生宿主变化按其加载生命周期重新加载。启停与重启通过 core 的公开控制入口，遵循[基础设施约定](../../../../src/astrophotoflow/core/AGENTS.md)。
 
-测试 workspace 的数据替换依据[数据库开发约定](../../../../docs/development.md#目录)。共享 runtime、默认 workspace、全局 MCP 与外部原件的操作边界见[根约定](../../../../AGENTS.md#运行与素材保护)。
+测试 workspace 的数据替换依据[数据库开发约定](../../../../docs/development.md#目录)。共享 runtime、默认 workspace、全局 MCP 与外部原件的操作边界见[根约定](../../../../AGENTS.md#运行保护)。
 
 ## 验证与回执
 

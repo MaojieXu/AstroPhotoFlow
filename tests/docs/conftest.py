@@ -31,7 +31,7 @@ This is one single-line paragraph linking to [docs](docs/README.md).
 '''
 NOTE = '''# Agent Note: 示例笔记
 
-Status: Implemented
+Status: implemented
 
 ## Problem
 

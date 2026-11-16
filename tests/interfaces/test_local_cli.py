@@ -9,6 +9,17 @@ from astrophotoflow.interfaces.cli import local
 from astrophotoflow.interfaces.cli.main import app
 
 
+def test_cli_workspace_language_updates_only_native_preference(tmp_path, capsys):
+    config = local.workbench.create_workspace(tmp_path / '选定工作区')
+    settings = config.parent / 'comfyui-user/default/comfy.settings.json'
+    settings.write_text(json.dumps({'Comfy.Locale': 'en', 'Comfy.Other': '保持'}), encoding='utf-8')
+    with pytest.raises(SystemExit) as exc:
+        app(['workspace', 'language', '--workspace', str(config.parent), '--language', 'zh'], exit_on_error=False)
+    assert exc.value.code == 0
+    assert json.loads(capsys.readouterr().out) == {'workspace': str(config.parent), 'language': 'zh'}
+    assert json.loads(settings.read_text(encoding='utf-8')) == {'Comfy.Locale': 'zh', 'Comfy.Other': '保持'}
+
+
 @pytest.mark.parametrize(
     ("state", "web_url", "reused", "interactive", "browser_result"),
     [

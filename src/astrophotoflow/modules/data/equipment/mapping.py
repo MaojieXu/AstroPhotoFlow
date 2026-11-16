@@ -17,6 +17,10 @@ def setup_out(row: EquipmentSetup) -> EquipmentSetupOut:
     components = []
     for member in row.members:
         focal = resolve_optics(*member_equipment(session, member), member.optical_accessory_id)['effective_focal_length_mm']
-        shared = {'id': UUID(member.id), 'optical_accessory_id': member.optical_accessory_id, 'effective_focal_length_mm': focal}
+        shared = {'id': UUID(member.id), 'optical_accessory_id': member.optical_accessory_id,
+                  'effective_focal_length_mm': focal, 'camera_role': member.camera_role}
         components.append(RegisteredComponentOut(source='registered', equipment_id=member.equipment_id, **shared) if member.equipment_id is not None else InlineComponentOut(source='inline', equipment=member.inline_equipment, **shared))
-    return EquipmentSetupOut(id=UUID(row.id), name=row.name, components=components, notes=row.notes, status=row.status, revision=row.revision, created_at=row.created_at.replace(tzinfo=UTC) if row.created_at.tzinfo is None else row.created_at, updated_at=row.updated_at.replace(tzinfo=UTC) if row.updated_at.tzinfo is None else row.updated_at)
+    return EquipmentSetupOut(id=UUID(row.id), name=row.name, components=components, notes=row.notes,
+                             accessories=row.accessories, software=row.software, status=row.status, revision=row.revision,
+                             created_at=row.created_at.replace(tzinfo=UTC) if row.created_at.tzinfo is None else row.created_at,
+                             updated_at=row.updated_at.replace(tzinfo=UTC) if row.updated_at.tzinfo is None else row.updated_at)

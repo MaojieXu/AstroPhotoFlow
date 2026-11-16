@@ -4,7 +4,7 @@ from pydantic import MISSING, ConfigDict, Field, field_validator, model_validato
 from astrophotoflow.contracts.calibration import CalibrationTarget
 from astrophotoflow.contracts.common import JsonObject, JsonValue, PageMetadata, StrictModel, UuidInput
 from astrophotoflow.contracts.image_calibration import CalibrationCheckState, CalibrationPatch, CalibrationSlot
-from astrophotoflow.contracts.image_management import EquipmentApplication, ImageMetadata, ImageName, PageLimit, PageOffset, Revision
+from astrophotoflow.contracts.image_management import AssetRevisionRef, EquipmentApplication, ImageMetadata, ImageName, PageLimit, PageOffset, Revision
 from astrophotoflow.contracts.imports import ImportDestinationReport, TaskStatus
 from astrophotoflow.contracts.metadata import FrameClass, FrameType
 
@@ -81,10 +81,98 @@ class ExplicitImportRequest(StrictModel):
             raise ValueError('Individual calibration is available only for standalone imports.')
         return self
 
+class ImportPreviewGroup(StrictModel):
+    destination: ImportDestination
+    files: list[ConfirmedFile] = Field(min_length=1)
+    defaults: ImportDefaults | MISSING = MISSING
+    calibration: CalibrationPatch | MISSING = MISSING
+    accept_unknown: bool = False
+
+class ScannedImportSelection(StrictModel):
+    scan_id: UuidInput
+    groups: list[ImportPreviewGroup] = Field(min_length=1)
+
+    @model_validator(mode='after')
+    def unique_selection(self):
+        ids = [file.file_id for group in self.groups for file in group.files]
+        if len(ids) != len(set(ids)):
+            raise ValueError('Each file must belong to exactly one selected group.')
+        return self
+
+class ExplicitImportBatch(ScannedImportSelection):
+    request_id: UuidInput
+    review_token: str = Field(pattern='^[a-f0-9]{64}$')
+
+    @model_validator(mode='after')
+    def unique_append_targets(self):
+        targets = [group.destination.dataset_id for group in self.groups if group.destination.mode == 'append_dataset']
+        if len(targets) != len(set(targets)):
+            raise ValueError('Use one append group per target dataset.')
+        return self
+
+class ImageImportPreviewRequest(ScannedImportSelection):
+    filter_aliases: dict[str, str] = Field(default_factory=dict)
+    detail_limit: int = Field(default=0, ge=0, le=200)
+    detail_offset: PageOffset = 0
+    group_by: Literal['filter_name', 'frame_type', 'binning', 'exposure_seconds'] | None = None
+
+    @model_validator(mode='after')
+    def unique_aliases(self):
+        aliases = [name.strip().casefold() for name in self.filter_aliases]
+        if '' in aliases or len(set(aliases)) != len(aliases) or not all(label.strip() for label in self.filter_aliases.values()):
+            raise ValueError('Filter aliases must be nonempty and unique ignoring case.')
+        return self
+
+class ImportPreviewValue(StrictModel):
+    value: JsonValue
+    source: Literal['header', 'user', 'unknown']
+    files: int = Field(ge=1)
+
+class ImportPreviewGroupOut(StrictModel):
+    destination: ImportDestination
+    file_count: int = Field(ge=1)
+    source_bytes: int = Field(ge=0)
+    defaults: JsonObject
+    fields: dict[str, list[ImportPreviewValue]]
+    subframe_issues: dict[str, int]
+    filter_channels: dict[str, int]
+
+class ImportPreviewFileOut(StrictModel):
+    group_index: int = Field(ge=0)
+    file_id: UuidInput
+    path: str
+    values: dict[str, JsonObject]
+    filename_hints: JsonObject
+    equipment_candidates: list[JsonObject]
+
+class ImportGroupSuggestion(StrictModel):
+    group_index: int = Field(ge=0)
+    name: str
+    key: JsonValue
+    files: list[UuidInput]
+
+class ImageImportPreviewOut(StrictModel):
+    scan_id: UuidInput
+    file_count: int = Field(ge=1)
+    source_bytes: int = Field(ge=0)
+    groups: list[ImportPreviewGroupOut]
+    details: list[ImportPreviewFileOut]
+    detail_offset: PageOffset
+    review_token: str
+    suggested_groups: list[ImportGroupSuggestion] = Field(default_factory=list)
+
 class ImagePublicationRetry(StrictModel):
     request_id: UuidInput
     task_id: UuidInput
-    expected_revision: Revision
+    expected_revision: Revision | None = None
+    confirm_subframes: list[AssetRevisionRef] = Field(default_factory=list)
+
+    @field_validator('confirm_subframes')
+    @classmethod
+    def unique_assets(cls, value):
+        if len({item.asset_id for item in value}) != len(value):
+            raise ValueError('Confirm each imported asset at most once.')
+        return value
 
 class ImageRequestWait(StrictModel):
     request_id: UuidInput
@@ -153,6 +241,11 @@ class ImageImportItem(CalibrationState):
     member_position: int | None
     error: JsonObject | None
 
+class ImportFailureCount(StrictModel):
+    code: str
+    message: str | None = None
+    affected_files: int = Field(ge=0)
+
 class ImageImportReceipt(StrictModel):
     organization_recovery: JsonObject | None = None
     destination: ImportDestinationReport | None = None
@@ -167,6 +260,7 @@ class ImageImportReceipt(StrictModel):
     items_offset: int = Field(ge=0)
     next_poll_seconds: int | None
     error: JsonObject | None
+    failures: list[ImportFailureCount] = Field(default_factory=list)
 
 class ScannedCalibrationCheckRequest(StrictModel):
     scan_id: UuidInput

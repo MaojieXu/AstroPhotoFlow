@@ -10,6 +10,9 @@ def _json(value):
 
 
 class ImageManagementOperations:
+    def image_imports_preflight(self, body):
+        return self.request("POST", "/imports/preflight", json=_json(body))
+
     def thumbnail_batch_create(self, body):
         return self.request("POST", "/thumbnail-batches", json=_json(body))
 
@@ -33,12 +36,17 @@ class ImageManagementOperations:
         )
 
     def image_imports_import_asset(self, request_id, scan_id, file, defaults=None, storage_mode="managed", accept_unknown=False, project_id=None, project_base_revision=None):
+        return self.image_imports_import_assets(
+            request_id, scan_id, [file], defaults, storage_mode, accept_unknown, project_id, project_base_revision,
+        )
+
+    def image_imports_import_assets(self, request_id, scan_id, files, defaults=None, storage_mode="managed", accept_unknown=False, project_id=None, project_base_revision=None):
         body = {
             "project_id": project_id,
             "project_base_revision": project_base_revision,
             "request_id": request_id,
             "scan_id": scan_id,
-            "files": [file],
+            "files": files,
             "destination": {"mode": "standalone"},
             "storage_mode": storage_mode,
             "accept_unknown": accept_unknown,
@@ -85,11 +93,12 @@ class ImageManagementOperations:
             body["defaults"] = defaults
         return self.request("POST", "/imports", json=_json(body))
 
-    def image_imports_retry_publication(self, request_id, task_id, expected_revision):
+    def image_imports_retry_publication(self, request_id, task_id, expected_revision=None, confirm_subframes=None):
         return self.request(
             "POST",
             f"/imports/{task_id}/dataset-publication",
-            json=_json({"request_id": request_id, "expected_revision": expected_revision}),
+            json=_json({"request_id": request_id, "expected_revision": expected_revision,
+                        **({"confirm_subframes": confirm_subframes} if confirm_subframes else {})}),
         )
 
     def image_assets_search(self, query=None):
@@ -202,8 +211,9 @@ class ImageManagementOperations:
             ),
         )
 
-    def image_calibration_get_dataset(self, dataset_id):
-        return self.request("GET", f"/datasets/{dataset_id}/calibration")
+    def image_calibration_get_dataset(self, dataset_id, summary_only=False):
+        return self.request("GET", f"/datasets/{dataset_id}/calibration",
+                            params={"summary_only": True} if summary_only else None)
 
     def image_calibration_update_dataset(self, request_id, dataset_id, expected_revision, changes, accept_unknown=False):
         return self.request(
@@ -217,13 +227,21 @@ class ImageManagementOperations:
     def image_calibration_get_operation(self, request_id):
         return self.request("GET", f"/calibration/operations/{request_id}")
 
-    def image_tasks_status(self, request_id):
-        return self.request("GET", f"/imports/requests/{request_id}")
+    def image_calibration_plan_datasets(self, body):
+        return self.request("POST", "/calibration/dataset-plan", json=_json(body))
+
+    def image_calibration_bind_datasets(self, body):
+        return self.request("POST", "/calibration/dataset-bindings", json=_json(body))
+
+    def image_tasks_status(self, request_id, summary_only=False):
+        return self.request("GET", f"/imports/requests/{request_id}", params={"summary_only": True} if summary_only else None)
 
     def image_tasks_get(self, task_id, items_limit=50, items_offset=0):
         return self.request(
             "GET", f"/asset-tasks/{task_id}", params={"image_query": True, "items_limit": items_limit, "items_offset": items_offset}
         )
 
-    def image_tasks_wait(self, request_id, wait_seconds=20):
-        return self.request("POST", f"/imports/requests/{request_id}/wait", json={"wait_seconds": wait_seconds})
+    def image_tasks_wait(self, request_id, wait_seconds=20, summary_only=False):
+        return self.request("POST", f"/imports/requests/{request_id}/wait", json={
+            "wait_seconds": wait_seconds, **({"summary_only": True} if summary_only else {}),
+        })
